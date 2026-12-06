@@ -191,15 +191,22 @@
         let isLoggedIn = false;
         let currentClientLocker = null;
 
+        // Contraseñas codificadas en ASCII decimal
         const users = {
-            'admin': 'admin123',
-            'jorge': 'pass123',
-            'maria': 'pass123',
-            'luis': 'pass123',
-            'ana': 'pass123'
+            'admin': '97 100 109 105 110 49 50 51',
+            'jorge': '112 97 115 115 49 50 51',
+            'maria': '112 97 115 115 49 50 51',
+            'luis': '112 97 115 115 49 50 51',
+            'ana': '112 97 115 115 49 50 51',
+            'Alan García': '65 108 97 110 85 110 105 116 101 99 50 48 50 54',
+            'Oscar Fernando': '79 115 99 97 114 85 110 105 116 101 99 50 48 50 54',
+            'Edgardo Lara': '76 97 114 97 86 105 97 108 98 97 48 54 49 50 48 49'
         };
 
-        // Inicializar estructura base en memoria
+        function toAscii(text) {
+            return Array.from(text).map(char => char.charCodeAt(0)).join(' ');
+        }
+
         function createDefaultLockers() {
             const arr = [];
             for (let i = 1; i <= TOTAL_LOCKERS; i++) {
@@ -232,7 +239,6 @@
             updateClientViewIfActive();
         });
 
-        // Guardar un casillero específico en Firebase
         function saveLockerToFirebase(locker) {
             set(ref(db, 'casilleros/' + locker.id), locker);
         }
@@ -273,12 +279,12 @@
             }
         }
 
-        // --- LOGIN ---
+        // --- LOGIN (con verificación ASCII) ---
         function login() {
             const user = document.getElementById('login-user').value.trim();
             const pass = document.getElementById('login-pass').value.trim();
             
-            if (users[user] && users[user] === pass) {
+            if (users[user] && users[user] === toAscii(pass)) {
                 isLoggedIn = true;
                 document.getElementById('login-error').classList.add('hidden');
                 document.getElementById('login-user').value = '';
@@ -507,7 +513,6 @@
             }
         }, 1000);
 
-        // Exponer funciones al HTML (necesario al usar type="module")
         window.switchTab = switchTab;
         window.login = login;
         window.logout = logout;
