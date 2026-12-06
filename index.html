@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Mi CASILLERO UNITEC</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Configuración estricta de la paleta de colores de UNITEC -->
     <script>
         tailwind.config = {
             theme: {
@@ -20,7 +19,6 @@
     </script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
-<!-- Se cambió el fondo de bg-gray-50 a bg-unitec-blue -->
 <body class="bg-unitec-blue min-h-screen font-sans">
 
     <!-- Navegación Superior -->
@@ -33,11 +31,9 @@
                         <span class="font-bold text-xl text-gray-900">Mi CASILLERO UNITEC</span>
                     </div>
                     <div class="hidden sm:ml-6 sm:flex sm:space-x-8">
-                        <!-- Pestaña 1: Mi casillero -->
                         <button id="tab-client" onclick="switchTab('client')" class="border-unitec-blue text-unitec-blue inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium transition-colors">
                             <i class="fas fa-ticket-alt mr-2"></i> Mi casillero
                         </button>
-                        <!-- Pestaña 2: Panel Administrador -->
                         <button id="tab-admin" onclick="switchTab('admin')" class="border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium transition-colors">
                             <i class="fas fa-user-shield mr-2"></i> Panel Administrador
                         </button>
@@ -75,10 +71,7 @@
                 Ver estado
             </button>
 
-            <!-- Tarjeta de Resultado del Cliente -->
-            <div id="client-result" class="mt-8 hidden">
-                <!-- Se llena con JavaScript -->
-            </div>
+            <div id="client-result" class="mt-8 hidden"></div>
         </div>
     </div>
 
@@ -109,9 +102,8 @@
         </div>
     </div>
 
-    <!-- VISTA 3: PANEL DE ADMINISTRADOR (Cuadrícula) -->
+    <!-- VISTA 3: PANEL DE ADMINISTRADOR -->
     <div id="view-admin" class="max-w-7xl mx-auto px-4 py-8 hidden">
-        <!-- Se encapsuló la cuadrícula en una tarjeta blanca para contrastar con el fondo azul -->
         <div class="bg-white rounded-xl shadow-lg p-6">
             <div class="flex flex-col md:flex-row justify-between items-center mb-6">
                 <h1 class="text-2xl font-bold text-gray-800 mb-4 md:mb-0">Panel de Control</h1>
@@ -122,9 +114,7 @@
                 </div>
             </div>
 
-            <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-4" id="lockers-grid">
-                <!-- Los casilleros se generan aquí -->
-            </div>
+            <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-4" id="lockers-grid"></div>
         </div>
     </div>
 
@@ -139,7 +129,6 @@
             
             <input type="hidden" id="assign-id">
             
-            <!-- Datos del Alumno -->
             <div class="mb-3">
                 <label class="block text-gray-700 text-sm font-bold mb-1">Nombre</label>
                 <input type="text" id="assign-nombre" placeholder="Nombre completo" class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-unitec-blue text-sm">
@@ -178,13 +167,30 @@
         </div>
     </div>
 
-    <script>
-        // --- BASE DE DATOS LOCAL (SIMULADA) ---
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getDatabase, ref, onValue, set } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+        // Configuración de tu proyecto Firebase
+        const firebaseConfig = {
+            apiKey: "AIzaSyAzCJj74MpOQwL1NGP44v1bk-Rw62xV-B0",
+            authDomain: "mi-casillero-unitec.firebaseapp.com",
+            databaseURL: "https://mi-casillero-unitec-default-rtdb.firebaseio.com",
+            projectId: "mi-casillero-unitec",
+            storageBucket: "mi-casillero-unitec.firebasestorage.app",
+            messagingSenderId: "689881167043",
+            appId: "1:689881167043:web:21f7ac27a24f25096d1e76",
+            measurementId: "G-411QT3DTRV"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+
         const TOTAL_LOCKERS = 40;
         let lockers = [];
         let isLoggedIn = false;
-        
-        // Usuarios válidos
+        let currentClientLocker = null;
+
         const users = {
             'admin': 'admin123',
             'jorge': 'pass123',
@@ -193,20 +199,45 @@
             'ana': 'pass123'
         };
 
-        // Inicializar datos de los 40 casilleros
-        for (let i = 1; i <= TOTAL_LOCKERS; i++) {
-            lockers.push({
-                id: i,
-                status: 'available', 
-                endTime: null,
-                isCoach: i <= 5, 
-                nombre: null,
-                cuenta: null,
-                carrera: null
-            });
+        // Inicializar estructura base en memoria
+        function createDefaultLockers() {
+            const arr = [];
+            for (let i = 1; i <= TOTAL_LOCKERS; i++) {
+                arr.push({
+                    id: i,
+                    status: 'available',
+                    endTime: null,
+                    isCoach: i <= 5,
+                    nombre: null,
+                    cuenta: null,
+                    carrera: null
+                });
+            }
+            return arr;
         }
 
-        // --- NAVEGACIÓN Y TABS ---
+        lockers = createDefaultLockers();
+
+        // Escuchar cambios en tiempo real desde Firebase
+        const lockersRef = ref(db, 'casilleros');
+        onValue(lockersRef, (snapshot) => {
+            const data = snapshot.val();
+            if (data) {
+                lockers = createDefaultLockers().map(defaultLocker => {
+                    const saved = data[defaultLocker.id];
+                    return saved ? { ...defaultLocker, ...saved } : defaultLocker;
+                });
+            }
+            renderGrid();
+            updateClientViewIfActive();
+        });
+
+        // Guardar un casillero específico en Firebase
+        function saveLockerToFirebase(locker) {
+            set(ref(db, 'casilleros/' + locker.id), locker);
+        }
+
+        // --- NAVEGACIÓN ---
         function switchTab(tab) {
             document.getElementById('tab-client').className = tab === 'client' 
                 ? 'border-unitec-blue text-unitec-blue inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium'
@@ -242,7 +273,7 @@
             }
         }
 
-        // --- SISTEMA DE LOGIN ---
+        // --- LOGIN ---
         function login() {
             const user = document.getElementById('login-user').value.trim();
             const pass = document.getElementById('login-pass').value.trim();
@@ -265,9 +296,9 @@
             switchTab('client');
         }
 
-        // --- LÓGICA DEL PANEL DE ADMINISTRADOR ---
+        // --- PANEL ADMIN ---
         function renderGrid() {
-            if(!isLoggedIn || document.getElementById('view-admin').classList.contains('hidden')) return;
+            if (!isLoggedIn || document.getElementById('view-admin').classList.contains('hidden')) return;
             
             const grid = document.getElementById('lockers-grid');
             grid.innerHTML = '';
@@ -292,8 +323,8 @@
                         <div class="text-unitec-blue font-bold text-3xl mb-1">${locker.id}</div>
                         <div class="text-unitec-blue font-mono font-bold text-lg timer-display">${timeText}</div>
                         <div class="mt-2 text-center w-full px-2">
-                            <div class="text-gray-800 text-xs font-bold truncate">${locker.nombre}</div>
-                            <div class="text-gray-600 text-[10px] truncate">${locker.cuenta} | ${locker.carrera}</div>
+                            <div class="text-gray-800 text-xs font-bold truncate">${locker.nombre || ''}</div>
+                            <div class="text-gray-600 text-[10px] truncate">${locker.cuenta || ''} | ${locker.carrera || ''}</div>
                         </div>
                     `;
                 } else if (locker.status === 'expired') {
@@ -302,8 +333,8 @@
                         <div class="text-unitec-orange font-bold text-3xl mb-1">${locker.id}</div>
                         <div class="text-unitec-orange font-bold text-sm uppercase">¡Expirado!</div>
                         <div class="mt-2 text-center w-full px-2">
-                            <div class="text-gray-800 text-xs font-bold truncate">${locker.nombre}</div>
-                            <div class="text-gray-600 text-[10px] truncate">${locker.cuenta} | ${locker.carrera}</div>
+                            <div class="text-gray-800 text-xs font-bold truncate">${locker.nombre || ''}</div>
+                            <div class="text-gray-600 text-[10px] truncate">${locker.cuenta || ''} | ${locker.carrera || ''}</div>
                         </div>
                     `;
                 }
@@ -354,16 +385,10 @@
             locker.nombre = nombre;
             locker.cuenta = cuenta;
             locker.carrera = carrera;
-
-            if (locker.isCoach) {
-                locker.endTime = 'infinity';
-            } else {
-                locker.endTime = Date.now() + (3 * 60 * 60 * 1000); 
-            }
+            locker.endTime = locker.isCoach ? 'infinity' : Date.now() + (3 * 60 * 60 * 1000);
             
+            saveLockerToFirebase(locker);
             closeModal('modal-assign');
-            renderGrid();
-            updateClientViewIfActive(); 
         }
 
         function confirmFree() {
@@ -376,9 +401,8 @@
             locker.cuenta = null;
             locker.carrera = null;
             
+            saveLockerToFirebase(locker);
             closeModal('modal-free');
-            renderGrid();
-            updateClientViewIfActive();
         }
 
         function closeModal(modalId) {
@@ -396,9 +420,7 @@
             return `${hours.toString().padStart(2, '0')}:${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
         }
 
-        // --- LÓGICA DE MI CASILLERO (CLIENTE) ---
-        let currentClientLocker = null;
-
+        // --- MI CASILLERO (CLIENTE) ---
         function checkClientLocker() {
             const input = document.getElementById('client-locker-input').value;
             const id = parseInt(input);
@@ -437,14 +459,11 @@
                         ${coachTag}
                         <h3 class="text-unitec-blue text-xl font-medium">Tu Casillero</h3>
                         <div class="text-7xl font-black text-unitec-blue my-1">${locker.id}</div>
-                        
-                        <!-- Datos del Alumno -->
                         <div class="bg-white/80 rounded-lg p-3 my-4 border border-unitec-blue/30">
-                            <div class="text-gray-900 font-bold text-lg">${locker.nombre}</div>
-                            <div class="text-gray-700 text-sm font-medium">Cuenta: ${locker.cuenta}</div>
-                            <div class="text-gray-700 text-sm font-medium">${locker.carrera}</div>
+                            <div class="text-gray-900 font-bold text-lg">${locker.nombre || ''}</div>
+                            <div class="text-gray-700 text-sm font-medium">Cuenta: ${locker.cuenta || ''}</div>
+                            <div class="text-gray-700 text-sm font-medium">${locker.carrera || ''}</div>
                         </div>
-
                         <p class="text-unitec-blue text-xs uppercase tracking-wide font-bold mt-2 mb-1">Tiempo Restante</p>
                         <div class="text-4xl font-mono font-bold text-unitec-blue">${timeStr}</div>
                     </div>`;
@@ -454,44 +473,51 @@
                         ${coachTag}
                         <h3 class="text-unitec-orange text-xl font-medium">Tu Casillero</h3>
                         <div class="text-7xl font-black text-unitec-orange my-1">${locker.id}</div>
-                        
-                        <!-- Datos del Alumno -->
                         <div class="bg-white/80 rounded-lg p-3 my-4 border border-unitec-orange/30">
-                            <div class="text-gray-900 font-bold text-lg">${locker.nombre}</div>
-                            <div class="text-gray-700 text-sm font-medium">Cuenta: ${locker.cuenta}</div>
-                            <div class="text-gray-700 text-sm font-medium">${locker.carrera}</div>
+                            <div class="text-gray-900 font-bold text-lg">${locker.nombre || ''}</div>
+                            <div class="text-gray-700 text-sm font-medium">Cuenta: ${locker.cuenta || ''}</div>
+                            <div class="text-gray-700 text-sm font-medium">${locker.carrera || ''}</div>
                         </div>
-
                         <div class="text-unitec-orange font-bold text-xl uppercase mt-4"><i class="fas fa-exclamation-triangle"></i> ¡Tiempo Expirado!</div>
                         <p class="text-unitec-orange text-sm mt-1 font-medium">Por favor desocupa el casillero.</p>
                     </div>`;
             }
         }
 
-        // --- GLOBAL LOOP (El Motor del Tiempo) ---
+        // --- RELOJ GLOBAL ---
         setInterval(() => {
             let needsRender = false;
 
             lockers.forEach(locker => {
-                if (locker.status === 'occupied' && !locker.isCoach) {
+                if (locker.status === 'occupied' && !locker.isCoach && locker.endTime) {
                     const diff = locker.endTime - Date.now();
                     if (diff <= 0) {
                         locker.status = 'expired';
-                        needsRender = true; 
+                        saveLockerToFirebase(locker);
+                        needsRender = true;
+                    } else {
+                        needsRender = true;
                     }
-                    needsRender = true; 
                 }
             });
 
             if (needsRender) {
-                renderGrid(); 
-                updateClientViewIfActive(); 
+                renderGrid();
+                updateClientViewIfActive();
             }
         }, 1000);
 
-        // Inicializar la app
-        switchTab('client');
+        // Exponer funciones al HTML (necesario al usar type="module")
+        window.switchTab = switchTab;
+        window.login = login;
+        window.logout = logout;
+        window.handleLockerClick = handleLockerClick;
+        window.confirmAssign = confirmAssign;
+        window.confirmFree = confirmFree;
+        window.closeModal = closeModal;
+        window.checkClientLocker = checkClientLocker;
 
+        switchTab('client');
     </script>
 </body>
 </html>
