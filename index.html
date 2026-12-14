@@ -1,536 +1,1763 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mi CASILLERO UNITEC</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        'unitec-blue': '#006FBA',
-                        'unitec-orange': '#F68B1F',
-                    }
-                }
-            }
-        }
-        
-    </script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mi Casillero UNITEC — Consulta tu casillero</title>
+  <meta name="description" content="Sistema institucional de consulta y gestión de casilleros UNITEC.">
+  <meta name="theme-color" content="#006FBA">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23006FBA'/%3E%3Crect x='8' y='6' width='16' height='20' rx='2' fill='none' stroke='%23FFFFFF' stroke-width='2'/%3E%3Cline x1='11.5' y1='10.5' x2='20.5' y2='10.5' stroke='%23FFFFFF' stroke-width='2' stroke-linecap='round'/%3E%3Cline x1='11.5' y1='14.5' x2='20.5' y2='14.5' stroke='%23FFFFFF' stroke-width='2' stroke-linecap='round'/%3E%3Ccircle cx='19' cy='20.5' r='1.3' fill='%23F68B1F'/%3E%3C/svg%3E">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@500;600;700&family=Fira+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
 </head>
-<body class="bg-unitec-blue min-h-screen font-sans">
+<body>
+  <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
 
-    <!-- Navegación Superior -->
-    <div class="bg-white shadow">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between h-16">
-                <div class="flex">
-                    <div class="flex-shrink-0 flex items-center">
-                        <i class="fas fa-box text-unitec-blue text-2xl mr-2"></i>
-                        <span class="font-bold text-xl text-gray-900">Mi CASILLERO UNITEC</span>
-                    </div>
-                    <div class="hidden sm:ml-6 sm:flex sm:space-x-8">
-                        <button id="tab-client" onclick="switchTab('client')" class="border-unitec-blue text-unitec-blue inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium transition-colors">
-                            <i class="fas fa-ticket-alt mr-2"></i> Mi casillero
-                        </button>
-                        <button id="tab-admin" onclick="switchTab('admin')" class="border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium transition-colors">
-                            <i class="fas fa-user-shield mr-2"></i> Panel Administrador
-                        </button>
-                    </div>
-                </div>
-                <div class="flex items-center" id="logout-container" style="display: none;">
-                    <button onclick="logout()" class="text-sm text-unitec-orange hover:text-orange-700 font-medium">
-                        <i class="fas fa-sign-out-alt mr-1"></i> Cerrar sesión
-                    </button>
-                </div>
-            </div>
+  <!-- Encabezado Institucional -->
+  <header class="app-header">
+    <div class="container header-bar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="4" y="3" width="16" height="18" rx="2"></rect>
+            <line x1="8" y1="7" x2="16" y2="7"></line>
+            <line x1="8" y1="10.5" x2="16" y2="10.5"></line>
+            <circle cx="15.5" cy="15.5" r="1"></circle>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-title">Mi Casillero</span>
+          <span class="brand-unit">UNITEC</span>
+        </span>
+      </div>
+
+      <nav class="nav-desktop" aria-label="Principal">
+        <button type="button" id="tab-client" class="nav-btn" data-tab="client" aria-current="page">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+            <path d="M7 10h6"></path>
+            <path d="M7 14h4"></path>
+            <circle cx="16.5" cy="12" r="1.5"></circle>
+          </svg>
+          <span>Mi casillero</span>
+        </button>
+        <button type="button" id="tab-admin" class="nav-btn" data-tab="admin">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3z"></path>
+            <path d="M9.5 12l1.75 1.75L15 10"></path>
+          </svg>
+          <span>Panel administrador</span>
+        </button>
+      </nav>
+
+      <div class="header-actions">
+        <div id="conn-status" class="conn-badge" role="status" aria-live="polite" title="Estado de sincronización con Firebase">
+          <span class="conn-dot" aria-hidden="true"></span>
+          <span id="conn-status-text">Conectando…</span>
         </div>
-        
-        <!-- Navegación Móvil -->
-        <div class="sm:hidden flex border-t border-gray-200 bg-white">
-            <button id="tab-client-mobile" onclick="switchTab('client')" class="flex-1 text-center py-3 border-b-2 border-unitec-blue text-unitec-blue text-sm font-medium">
-                <i class="fas fa-ticket-alt block mb-1"></i> Mi casillero
-            </button>
-            <button id="tab-admin-mobile" onclick="switchTab('admin')" class="flex-1 text-center py-3 border-b-2 border-transparent text-gray-500 text-sm font-medium">
-                <i class="fas fa-user-shield block mb-1"></i> Admin
-            </button>
+
+        <div id="logout-container" hidden>
+          <button type="button" id="btn-logout" class="btn-logout" aria-label="Cerrar sesión de administrador">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+              <polyline points="16 17 21 12 16 7"></polyline>
+              <line x1="21" y1="12" x2="9" y2="12"></line>
+            </svg>
+            <span class="btn-logout__label">Cerrar sesión</span>
+          </button>
         </div>
+      </div>
     </div>
 
-    <!-- VISTA 1: MI CASILLERO -->
-    <div id="view-client" class="max-w-md mx-auto mt-10 px-4">
-        <div class="bg-white rounded-xl shadow-lg p-6 text-center">
-            <h2 class="text-2xl font-bold text-gray-800 mb-2">Consulta tu casillero</h2>
-            <p class="text-gray-500 mb-6 text-sm">Ingresa el número que te asignaron para ver tu información escolar y el tiempo restante.</p>
-            
-            <div class="flex justify-center mb-6">
-                <input type="number" id="client-locker-input" placeholder="#" min="1" max="40" class="w-24 text-center text-3xl p-3 border-2 border-gray-300 rounded-lg focus:ring-unitec-blue focus:border-unitec-blue outline-none">
-            </div>
-            <button onclick="checkClientLocker()" class="w-full bg-unitec-blue text-white font-bold py-3 px-4 rounded-lg hover:bg-blue-800 transition duration-200">
-                Ver estado
-            </button>
+    <nav class="nav-mobile" aria-label="Navegación móvil">
+      <button type="button" id="tab-client-mobile" class="nav-btn" data-tab="client" aria-current="page">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+          <path d="M7 10h6"></path>
+          <path d="M7 14h4"></path>
+        </svg>
+        <span>Mi casillero</span>
+      </button>
+      <button type="button" id="tab-admin-mobile" class="nav-btn" data-tab="admin">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3z"></path>
+          <path d="M9.5 12l1.75 1.75L15 10"></path>
+        </svg>
+        <span>Administrador</span>
+      </button>
+    </nav>
+  </header>
 
-            <div id="client-result" class="mt-8 hidden"></div>
-        </div>
-    </div>
+  <main id="main-content" class="app-main">
+    <!-- VISTA 1: MI CASILLERO (ALUMNO) -->
+    <section id="view-client" class="container" aria-labelledby="client-heading">
+      <div class="client-shell">
+        <div class="surface-card">
+          <div class="lookup-header">
+            <h1 id="client-heading" class="view-title" tabindex="-1">Consulta tu casillero</h1>
+            <p class="view-subtitle">Ingresa el número asignado del 01 al 40 para verificar tu registro y el tiempo restante.</p>
+          </div>
 
-    <!-- VISTA 2: LOGIN DE ADMINISTRADOR -->
-    <div id="view-login" class="max-w-md mx-auto mt-16 px-4 hidden">
-        <div class="bg-white rounded-xl shadow-lg p-8">
-            <div class="text-center mb-6">
-                <i class="fas fa-lock text-unitec-blue text-4xl mb-3"></i>
-                <h2 class="text-2xl font-bold text-gray-800">Acceso Restringido</h2>
-                <p class="text-gray-500 text-sm">Ingresa tus credenciales para administrar.</p>
-            </div>
-            <div id="login-error" class="hidden bg-orange-100 border border-unitec-orange text-unitec-orange px-4 py-3 rounded relative mb-4 text-sm font-bold" role="alert">
-                Usuario o contraseña incorrectos.
-            </div>
-            <div class="space-y-4">
-                <div>
-                    <label class="block text-gray-700 text-sm font-bold mb-2">Usuario</label>
-                    <input type="text" id="login-user" class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-unitec-blue">
-                </div>
-                <div>
-                    <label class="block text-gray-700 text-sm font-bold mb-2">Contraseña</label>
-                    <input type="password" id="login-pass" class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-unitec-blue">
-                </div>
-                <button onclick="login()" class="w-full bg-unitec-blue text-white font-bold py-3 px-4 rounded-lg hover:bg-blue-800 transition mt-4">
-                    Iniciar Sesión
+          <form id="client-lookup-form" class="form-stack" novalidate aria-labelledby="client-heading">
+            <div class="field">
+              <label for="client-locker-input" class="field-label">Número de casillero</label>
+              <div class="locker-stepper">
+                <button type="button" id="btn-step-dec" class="stepper-btn" aria-label="Disminuir número de casillero">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                  </svg>
                 </button>
+                <input
+                  type="text"
+                  id="client-locker-input"
+                  name="lockerId"
+                  class="field-input locker-number-input"
+                  inputmode="numeric"
+                  pattern="[0-9]*"
+                  maxlength="2"
+                  autocomplete="off"
+                  autocorrect="off"
+                  autocapitalize="none"
+                  spellcheck="false"
+                  enterkeyhint="search"
+                  placeholder="01–40"
+                  aria-describedby="client-input-hint client-input-error"
+                  aria-invalid="false"
+                >
+                <button type="button" id="btn-step-inc" class="stepper-btn" aria-label="Aumentar número de casillero">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                  </svg>
+                </button>
+              </div>
+              <p id="client-input-hint" class="field-hint">Escribe un número entre 1 y 40 o ajusta con los botones − y +.</p>
+              <p id="client-input-error" class="field-error" role="alert" hidden></p>
             </div>
+
+            <button type="submit" class="btn btn-primary btn-full">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="7"></circle>
+                <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
+              </svg>
+              <span>Consultar estado</span>
+            </button>
+          </form>
+
+          <div class="policy-strip" aria-label="Políticas de préstamo">
+            <span class="policy-item">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"></circle>
+                <polyline points="12 7 12 12 15.5 14"></polyline>
+              </svg>
+              <span>Préstamo estándar: 3 horas</span>
+            </span>
+            <span class="policy-item policy-item--coach">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+              </svg>
+              <span>Casilleros 01–05 exclusivos Coach</span>
+            </span>
+          </div>
         </div>
-    </div>
 
-    <!-- VISTA 3: PANEL DE ADMINISTRADOR -->
-    <div id="view-admin" class="max-w-7xl mx-auto px-4 py-8 hidden">
-        <div class="bg-white rounded-xl shadow-lg p-6">
-            <div class="flex flex-col md:flex-row justify-between items-center mb-6">
-                <h1 class="text-2xl font-bold text-gray-800 mb-4 md:mb-0">Panel de Control</h1>
-                <div class="flex gap-4 text-sm font-medium text-gray-600">
-                    <span class="flex items-center"><span class="w-3 h-3 rounded-full bg-gray-300 mr-2"></span> Disponible</span>
-                    <span class="flex items-center"><span class="w-3 h-3 rounded-full bg-unitec-blue mr-2"></span> Ocupado</span>
-                    <span class="flex items-center"><span class="w-3 h-3 rounded-full bg-unitec-orange mr-2"></span> Expirado</span>
-                </div>
+        <div id="client-announce" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></div>
+        <div id="client-result" hidden></div>
+      </div>
+    </section>
+
+    <!-- VISTA 2: ACCESO ADMINISTRADOR -->
+    <section id="view-login" class="container" aria-labelledby="login-heading" hidden>
+      <div class="login-shell">
+        <div class="surface-card">
+          <div class="login-header">
+            <span class="login-icon-badge" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="4" y="11" width="16" height="10" rx="2"></rect>
+                <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+              </svg>
+            </span>
+            <h1 id="login-heading" class="view-title" tabindex="-1">Acceso de administrador</h1>
+            <p class="view-subtitle">Ingresa tus credenciales para gestionar la asignación y liberación de casilleros.</p>
+          </div>
+
+          <form id="login-form" class="form-stack" novalidate aria-labelledby="login-heading">
+            <div id="login-error" class="alert-banner" role="alert" hidden>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                <line x1="12" y1="9" x2="12" y2="13"></line>
+                <line x1="12" y1="17" x2="12.01" y2="17"></line>
+              </svg>
+              <span id="login-error-text">Usuario o contraseña incorrectos.</span>
             </div>
 
-            <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-4" id="lockers-grid"></div>
+            <div class="field">
+              <label for="login-user" class="field-label">Usuario</label>
+              <input
+                type="text"
+                id="login-user"
+                name="username"
+                class="field-input"
+                autocomplete="username"
+                autocorrect="off"
+                autocapitalize="none"
+                spellcheck="false"
+                enterkeyhint="next"
+                required
+                placeholder="Ej. admin"
+                aria-describedby="login-error"
+                aria-invalid="false"
+              >
+            </div>
+
+            <div class="field">
+              <label for="login-pass" class="field-label">Contraseña</label>
+              <div class="password-wrapper">
+                <input
+                  type="password"
+                  id="login-pass"
+                  name="password"
+                  class="field-input"
+                  autocomplete="current-password"
+                  enterkeyhint="done"
+                  required
+                  placeholder="Ingresa tu contraseña"
+                  aria-describedby="login-error"
+                  aria-invalid="false"
+                >
+                <button
+                  type="button"
+                  id="toggle-pass"
+                  class="btn-pass-toggle"
+                  aria-pressed="false"
+                  aria-label="Mostrar contraseña"
+                >
+                  <svg id="icon-eye-show" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                  </svg>
+                  <svg id="icon-eye-hide" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+                    <path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-6.5 0-10-7-10-7a21.8 21.8 0 0 1 5.06-5.94"></path>
+                    <path d="M9.9 4.24A10.9 10.9 0 0 1 12 5c6.5 0 10 7 10 7a21.8 21.8 0 0 1-3.17 4.49"></path>
+                    <path d="M14.12 14.12a3 3 0 0 1-4.24-4.24"></path>
+                    <line x1="2" y1="2" x2="22" y2="22"></line>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-full">Iniciar sesión</button>
+          </form>
+
+          <div class="login-footer-link">
+            <button type="button" id="btn-back-client" class="btn btn-ghost">Volver a consulta de casillero</button>
+          </div>
         </div>
-    </div>
+      </div>
+    </section>
 
-    <!-- MODAL: ASIGNAR CASILLERO -->
-    <div id="modal-assign" class="fixed inset-0 bg-gray-900 bg-opacity-50 hidden flex items-center justify-center z-50">
-        <div class="bg-white rounded-xl shadow-2xl p-6 w-full max-w-md mx-4 transform transition-all">
-            <div class="flex justify-between items-center mb-2">
-                <h3 class="text-lg font-bold text-gray-900" id="assign-title">Asignar Casillero</h3>
-                <button onclick="closeModal('modal-assign')" class="text-gray-400 hover:text-gray-600"><i class="fas fa-times text-xl"></i></button>
-            </div>
-            <p class="text-gray-600 text-xs mb-4" id="assign-desc">Este casillero se asignará por un tiempo estricto de 3 horas.</p>
-            
-            <input type="hidden" id="assign-id">
-            
-            <div class="mb-3">
-                <label class="block text-gray-700 text-sm font-bold mb-1">Nombre</label>
-                <input type="text" id="assign-nombre" placeholder="Nombre completo" class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-unitec-blue text-sm">
-            </div>
-            <div class="flex gap-3 mb-5">
-                <div class="flex-1">
-                    <label class="block text-gray-700 text-sm font-bold mb-1">Número de Cuenta</label>
-                    <input type="text" id="assign-cuenta" placeholder="Ej. 12345678" class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-unitec-blue text-sm">
-                </div>
-                <div class="flex-1">
-                    <label class="block text-gray-700 text-sm font-bold mb-1">Carrera</label>
-                    <input type="text" id="assign-carrera" placeholder="Ej. Diseño" class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-unitec-blue text-sm">
-                </div>
-            </div>
-
-            <div class="flex gap-3">
-                <button onclick="closeModal('modal-assign')" class="flex-1 bg-gray-100 text-gray-700 font-bold py-2 px-4 rounded-lg hover:bg-gray-200">Cancelar</button>
-                <button onclick="confirmAssign()" class="flex-1 bg-unitec-blue text-white font-bold py-2 px-4 rounded-lg hover:bg-blue-800">Asignar</button>
-            </div>
+    <!-- VISTA 3: PANEL DE CONTROL (ADMINISTRADOR) -->
+    <section id="view-admin" class="container" aria-labelledby="admin-heading" hidden>
+      <div class="admin-shell">
+        <div class="admin-header">
+          <div>
+            <h1 id="admin-heading" class="view-title" tabindex="-1">Panel de Control</h1>
+            <p class="view-subtitle">Selecciona un casillero disponible para asignarlo, o uno ocupado/expirado para liberarlo.</p>
+          </div>
+          <div class="admin-operator-chip">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="8" r="4"></circle>
+              <path d="M4 20c0-3.5 3.6-6 8-6s8 2.5 8 6"></path>
+            </svg>
+            <span>Operador: <strong id="admin-user-name">—</strong></span>
+          </div>
         </div>
-    </div>
 
-    <!-- MODAL: LIBERAR CASILLERO -->
-    <div id="modal-free" class="fixed inset-0 bg-gray-900 bg-opacity-50 hidden flex items-center justify-center z-50">
-        <div class="bg-white rounded-xl shadow-2xl p-6 w-full max-w-sm mx-4 transform transition-all">
-            <div class="flex justify-between items-center mb-4">
-                <h3 class="text-lg font-bold text-gray-900">Liberar Casillero</h3>
-                <button onclick="closeModal('modal-free')" class="text-gray-400 hover:text-gray-600"><i class="fas fa-times text-xl"></i></button>
+        <!-- KPIs en tiempo real -->
+        <div class="kpi-strip" aria-label="Resumen de ocupación">
+          <div class="kpi-tile">
+            <div class="kpi-head">
+              <span class="kpi-label">Disponibles</span>
+              <span class="kpi-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="4" y="11" width="16" height="10" rx="2"></rect>
+                  <path d="M8 11V7a4 4 0 0 1 7.4-2"></path>
+                </svg>
+              </span>
             </div>
-            <p class="text-gray-600 text-sm mb-6">¿Estás seguro de que deseas liberar el casillero <span id="free-id-text" class="font-bold"></span>? Se borrarán los datos del alumno y el tiempo restante.</p>
-            <input type="hidden" id="free-id">
-            <div class="flex gap-3">
-                <button onclick="closeModal('modal-free')" class="flex-1 bg-gray-100 text-gray-700 font-bold py-2 px-4 rounded-lg hover:bg-gray-200">Cancelar</button>
-                <button onclick="confirmFree()" class="flex-1 bg-unitec-orange text-white font-bold py-2 px-4 rounded-lg hover:bg-orange-600">Liberar</button>
+            <div id="kpi-available" class="kpi-value">40</div>
+            <div class="kpi-meta">Listos para asignar</div>
+          </div>
+
+          <div class="kpi-tile">
+            <div class="kpi-head">
+              <span class="kpi-label">Ocupados</span>
+              <span class="kpi-icon kpi-icon--blue" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="9"></circle>
+                  <polyline points="12 7 12 12 15.5 14"></polyline>
+                </svg>
+              </span>
             </div>
+            <div id="kpi-occupied" class="kpi-value kpi-value--blue">0</div>
+            <div class="kpi-meta">Préstamos activos</div>
+          </div>
+
+          <div id="kpi-expired-card" class="kpi-tile">
+            <div class="kpi-head">
+              <span class="kpi-label">Expirados</span>
+              <span class="kpi-icon kpi-icon--orange" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                  <line x1="12" y1="9" x2="12" y2="13"></line>
+                  <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                </svg>
+              </span>
+            </div>
+            <div id="kpi-expired" class="kpi-value kpi-value--orange">0</div>
+            <div id="kpi-expired-meta" class="kpi-meta">Sin vencimientos</div>
+          </div>
+
+          <div class="kpi-tile">
+            <div class="kpi-head">
+              <span class="kpi-label">Coach</span>
+              <span class="kpi-icon kpi-icon--orange" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                </svg>
+              </span>
+            </div>
+            <div id="kpi-coach" class="kpi-value">0/5</div>
+            <div class="kpi-meta">Casilleros 01–05 en uso</div>
+          </div>
         </div>
+
+        <!-- Barra de filtros y búsqueda -->
+        <div class="admin-toolbar">
+          <div class="filter-group" role="group" aria-label="Filtrar casilleros por estado">
+            <button type="button" class="filter-btn" data-filter="all" aria-pressed="true">
+              <span>Todos</span>
+              <span id="filter-count-all" class="filter-count">40</span>
+            </button>
+            <button type="button" class="filter-btn" data-filter="available" aria-pressed="false">
+              <span>Disponibles</span>
+              <span id="filter-count-available" class="filter-count">40</span>
+            </button>
+            <button type="button" class="filter-btn" data-filter="occupied" aria-pressed="false">
+              <span>Ocupados</span>
+              <span id="filter-count-occupied" class="filter-count">0</span>
+            </button>
+            <button type="button" class="filter-btn filter-btn--expired" data-filter="expired" aria-pressed="false">
+              <span>Expirados</span>
+              <span id="filter-count-expired" class="filter-count">0</span>
+            </button>
+            <button type="button" class="filter-btn" data-filter="coach" aria-pressed="false">
+              <span>Coach</span>
+              <span id="filter-count-coach" class="filter-count">5</span>
+            </button>
+          </div>
+
+          <search class="admin-search">
+            <form id="admin-search-form" novalidate>
+              <label for="admin-search-input" class="visually-hidden">Buscar por número de casillero, nombre, cuenta o carrera</label>
+              <div class="search-box">
+                <svg class="search-box__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="7"></circle>
+                  <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
+                </svg>
+                <input
+                  type="search"
+                  id="admin-search-input"
+                  name="q"
+                  class="search-input"
+                  autocomplete="off"
+                  autocorrect="off"
+                  autocapitalize="none"
+                  spellcheck="false"
+                  enterkeyhint="search"
+                  placeholder="Buscar #, alumno o cuenta…"
+                >
+                <button type="button" id="btn-clear-search" class="search-clear-btn" aria-label="Limpiar búsqueda" hidden>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                  </svg>
+                </button>
+              </div>
+            </form>
+          </search>
+        </div>
+
+        <div class="grid-meta-bar">
+          <p id="grid-summary" tabindex="-1" aria-live="polite">Mostrando 40 de 40 casilleros</p>
+          <div class="legend-inline" aria-label="Leyenda de estados">
+            <span class="legend-item"><span class="legend-swatch" aria-hidden="true"></span> Disponible</span>
+            <span class="legend-item"><span class="legend-swatch legend-swatch--occupied" aria-hidden="true"></span> Ocupado</span>
+            <span class="legend-item"><span class="legend-swatch legend-swatch--expired" aria-hidden="true"></span> Expirado</span>
+          </div>
+        </div>
+
+        <!-- Cuadrícula de 40 Casilleros -->
+        <div id="lockers-grid" class="lockers-grid" aria-label="Listado de casilleros"></div>
+
+        <!-- Estado vacío de filtros -->
+        <div id="grid-empty" class="empty-state" hidden>
+          <span class="empty-state__icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="7"></circle>
+              <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
+              <line x1="8.5" y1="11" x2="13.5" y2="11"></line>
+            </svg>
+          </span>
+          <h2 class="empty-state__title">No se encontraron casilleros</h2>
+          <p id="grid-empty-desc" class="empty-state__desc">Ningún casillero coincide con los filtros o el término de búsqueda actuales.</p>
+          <button type="button" id="btn-reset-filters" class="btn btn-secondary">Restablecer filtros</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Pie de página institucional -->
+  <footer class="app-footer">
+    <div class="container footer-inner">
+      <span>Mi Casillero UNITEC · Gestión en tiempo real de casilleros</span>
+      <span class="footer-credit">Ing. Edgardo Lara</span>
     </div>
+  </footer>
 
-    <!-- MARCA DE AGUA -->
-    <div class="fixed bottom-3 right-4 pointer-events-none select-none text-white/30 text-xs sm:text-sm font-semibold tracking-widest z-40">
-        Ing.EDGARDO LARA
+  <!-- DIÁLOGO NATIVO: ASIGNAR CASILLERO -->
+  <dialog id="modal-assign" class="app-dialog" closedby="any" aria-labelledby="assign-title">
+    <div class="dialog-inner">
+      <div class="dialog-head">
+        <h2 id="assign-title" class="dialog-title">Asignar casillero</h2>
+        <button type="button" class="dialog-close" data-close-dialog="modal-assign" aria-label="Cerrar diálogo de asignación">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div id="assign-policy-badge" class="dialog-policy-badge">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"></circle>
+          <polyline points="12 7 12 12 15.5 14"></polyline>
+        </svg>
+        <span id="assign-desc">Casillero alumno regular · 3 horas de préstamo</span>
+      </div>
+
+      <form id="assign-form" class="form-stack" novalidate aria-labelledby="assign-title">
+        <input type="hidden" id="assign-id" name="lockerId">
+
+        <div id="assign-error" class="alert-banner" role="alert" hidden>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+            <line x1="12" y1="9" x2="12" y2="13"></line>
+            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+          </svg>
+          <span id="assign-error-text">Completa todos los campos obligatorios antes de asignar.</span>
+        </div>
+
+        <div class="field">
+          <label for="assign-nombre" class="field-label">Nombre completo <span class="req-mark" aria-hidden="true">*</span></label>
+          <input
+            type="text"
+            id="assign-nombre"
+            name="nombre"
+            class="field-input"
+            autocomplete="name"
+            enterkeyhint="next"
+            required
+            autofocus
+            placeholder="Ej. Sofía Hernández López"
+            aria-describedby="assign-nombre-err"
+            aria-invalid="false"
+          >
+          <span id="assign-nombre-err" class="field-error" hidden></span>
+        </div>
+
+        <div class="field-row-2">
+          <div class="field">
+            <label for="assign-cuenta" class="field-label">Número de cuenta <span class="req-mark" aria-hidden="true">*</span></label>
+            <input
+              type="text"
+              id="assign-cuenta"
+              name="cuenta"
+              class="field-input mono-num"
+              inputmode="numeric"
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="none"
+              spellcheck="false"
+              enterkeyhint="next"
+              required
+              placeholder="Ej. 12345678"
+              aria-describedby="assign-cuenta-err"
+              aria-invalid="false"
+            >
+            <span id="assign-cuenta-err" class="field-error" hidden></span>
+          </div>
+
+          <div class="field">
+            <label for="assign-carrera" class="field-label">Carrera <span class="req-mark" aria-hidden="true">*</span></label>
+            <input
+              type="text"
+              id="assign-carrera"
+              name="carrera"
+              class="field-input"
+              autocomplete="off"
+              enterkeyhint="done"
+              required
+              placeholder="Ej. Diseño"
+              aria-describedby="assign-carrera-err"
+              aria-invalid="false"
+            >
+            <span id="assign-carrera-err" class="field-error" hidden></span>
+          </div>
+        </div>
+
+        <div class="dialog-actions">
+          <button type="button" class="btn btn-secondary" data-close-dialog="modal-assign">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Asignar casillero</button>
+        </div>
+      </form>
     </div>
+  </dialog>
 
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-        import { getDatabase, ref, onValue, set } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+  <!-- DIÁLOGO NATIVO: LIBERAR CASILLERO -->
+  <dialog id="modal-free" class="app-dialog" closedby="any" aria-labelledby="free-title">
+    <div class="dialog-inner">
+      <div class="dialog-head">
+        <h2 id="free-title" class="dialog-title">Liberar casillero</h2>
+        <button type="button" class="dialog-close" data-close-dialog="modal-free" aria-label="Cerrar diálogo de liberación">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
 
-        // Configuración de tu proyecto Firebase
-        const firebaseConfig = {
-            apiKey: "AIzaSyAzCJj74MpOQwL1NGP44v1bk-Rw62xV-B0",
-            authDomain: "mi-casillero-unitec.firebaseapp.com",
-            databaseURL: "https://mi-casillero-unitec-default-rtdb.firebaseio.com",
-            projectId: "mi-casillero-unitec",
-            storageBucket: "mi-casillero-unitec.firebasestorage.app",
-            messagingSenderId: "689881167043",
-            appId: "1:689881167043:web:21f7ac27a24f25096d1e76",
-            measurementId: "G-411QT3DTRV"
-        };
+      <p class="dialog-desc">Verifica los datos antes de confirmar. Se eliminará la asignación actual del casillero <strong id="free-id-text" class="mono-num"></strong> y quedará disponible de inmediato.</p>
 
-        const app = initializeApp(firebaseConfig);
-        const db = getDatabase(app);
+      <dl id="free-summary" class="dialog-summary" aria-label="Resumen del casillero asignado"></dl>
 
-        const TOTAL_LOCKERS = 40;
-        let lockers = [];
-        let isLoggedIn = false;
-        let currentClientLocker = null;
+      <form id="free-form" novalidate aria-labelledby="free-title">
+        <input type="hidden" id="free-id" name="lockerId">
+        <div class="dialog-actions">
+          <button type="button" id="btn-free-cancel" class="btn btn-secondary" data-close-dialog="modal-free" autofocus>Cancelar</button>
+          <button type="submit" class="btn btn-danger">Liberar casillero</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
 
-        // Contraseñas codificadas en ASCII decimal
-        const users = {
-            'admin': '97 100 109 105 110 49 50 51',
-            'jorge': '112 97 115 115 49 50 51',
-            'maria': '112 97 115 115 49 50 51',
-            'luis': '112 97 115 115 49 50 51',
-            'ana': '112 97 115 115 49 50 51',
-            'Alan García': '65 108 97 110 85 110 105 116 101 99 50 48 50 54',
-            'Oscar Fernando': '79 115 99 97 114 85 110 105 116 101 99 50 48 50 54',
-            'Edgardo Lara': '76 97 114 97 86 105 97 108 98 97 48 54 49 50 48 49'
-        };
+  <!-- Región Toast de confirmaciones -->
+  <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 
-        function toAscii(text) {
-            return Array.from(text).map(char => char.charCodeAt(0)).join(' ');
-        }
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getDatabase, ref, onValue, set } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-        function createDefaultLockers() {
-            const arr = [];
-            for (let i = 1; i <= TOTAL_LOCKERS; i++) {
-                arr.push({
-                    id: i,
-                    status: 'available',
-                    endTime: null,
-                    isCoach: i <= 5,
-                    nombre: null,
-                    cuenta: null,
-                    carrera: null
-                });
-            }
-            return arr;
-        }
+    // Configuración de tu proyecto Firebase (preservada intacta)
+    const firebaseConfig = {
+      apiKey: "AIzaSyAzCJj74MpOQwL1NGP44v1bk-Rw62xV-B0",
+      authDomain: "mi-casillero-unitec.firebaseapp.com",
+      databaseURL: "https://mi-casillero-unitec-default-rtdb.firebaseio.com",
+      projectId: "mi-casillero-unitec",
+      storageBucket: "mi-casillero-unitec.firebasestorage.app",
+      messagingSenderId: "689881167043",
+      appId: "1:689881167043:web:21f7ac27a24f25096d1e76",
+      measurementId: "G-411QT3DTRV"
+    };
 
-        lockers = createDefaultLockers();
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
 
-        // Escuchar cambios en tiempo real desde Firebase
-        const lockersRef = ref(db, 'casilleros');
-        onValue(lockersRef, (snapshot) => {
-            const data = snapshot.val();
-            if (data) {
-                lockers = createDefaultLockers().map(defaultLocker => {
-                    const saved = data[defaultLocker.id];
-                    return saved ? { ...defaultLocker, ...saved } : defaultLocker;
-                });
-            }
-            renderGrid();
-            updateClientViewIfActive();
+    const TOTAL_LOCKERS = 40;
+    const LOAN_DURATION_MS = 3 * 60 * 60 * 1000;
+    const VALID_STATUSES = new Set(['available', 'occupied', 'expired']);
+    const timerNodes = new Map();
+
+    let lockers = [];
+    let isLoggedIn = false;
+    let currentAdminUser = '';
+    let currentClientLocker = null;
+    let lastClientPassSignature = '';
+    let activeFilter = 'all';
+    let searchQuery = '';
+    let toastTimer = null;
+    let hasReceivedFirstConnection = false;
+
+    // Contraseñas codificadas en ASCII decimal (preservadas intactas)
+    const users = {
+      'admin': '97 100 109 105 110 49 50 51',
+      'jorge': '112 97 115 115 49 50 51',
+      'maria': '112 97 115 115 49 50 51',
+      'luis': '112 97 115 115 49 50 51',
+      'ana': '112 97 115 115 49 50 51',
+      'Alan García': '65 108 97 110 85 110 105 116 101 99 50 48 50 54',
+      'Oscar Fernando': '79 115 99 97 114 85 110 105 116 101 99 50 48 50 54',
+      'Edgardo Lara': '76 97 114 97 86 105 97 108 98 97 48 54 49 50 48 49'
+    };
+
+    function toAscii(text) {
+      return Array.from(text).map(char => char.charCodeAt(0)).join(' ');
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function padLockerId(id) {
+      return String(id).padStart(2, '0');
+    }
+
+    function createDefaultLockers() {
+      const arr = [];
+      for (let i = 1; i <= TOTAL_LOCKERS; i++) {
+        arr.push({
+          id: i,
+          status: 'available',
+          endTime: null,
+          isCoach: i <= 5,
+          nombre: null,
+          cuenta: null,
+          carrera: null
         });
+      }
+      return arr;
+    }
 
-        function saveLockerToFirebase(locker) {
-            set(ref(db, 'casilleros/' + locker.id), locker);
+    lockers = createDefaultLockers();
+
+    // --- DOM References ---
+    const connBadge = document.getElementById('conn-status');
+    const connStatusText = document.getElementById('conn-status-text');
+    const logoutContainer = document.getElementById('logout-container');
+
+    const viewClient = document.getElementById('view-client');
+    const viewLogin = document.getElementById('view-login');
+    const viewAdmin = document.getElementById('view-admin');
+
+    const clientLookupForm = document.getElementById('client-lookup-form');
+    const clientLockerInput = document.getElementById('client-locker-input');
+    const clientInputError = document.getElementById('client-input-error');
+    const clientResult = document.getElementById('client-result');
+    const clientAnnounce = document.getElementById('client-announce');
+
+    const loginForm = document.getElementById('login-form');
+    const loginUserInput = document.getElementById('login-user');
+    const loginPassInput = document.getElementById('login-pass');
+    const loginError = document.getElementById('login-error');
+    const loginErrorText = document.getElementById('login-error-text');
+    const togglePassBtn = document.getElementById('toggle-pass');
+    const iconEyeShow = document.getElementById('icon-eye-show');
+    const iconEyeHide = document.getElementById('icon-eye-hide');
+
+    const adminUserName = document.getElementById('admin-user-name');
+    const lockersGrid = document.getElementById('lockers-grid');
+    const gridEmpty = document.getElementById('grid-empty');
+    const gridEmptyDesc = document.getElementById('grid-empty-desc');
+    const gridSummary = document.getElementById('grid-summary');
+    const adminSearchForm = document.getElementById('admin-search-form');
+    const adminSearchInput = document.getElementById('admin-search-input');
+    const btnClearSearch = document.getElementById('btn-clear-search');
+
+    const modalAssign = document.getElementById('modal-assign');
+    const assignForm = document.getElementById('assign-form');
+    const assignIdInput = document.getElementById('assign-id');
+    const assignTitle = document.getElementById('assign-title');
+    const assignDesc = document.getElementById('assign-desc');
+    const assignPolicyBadge = document.getElementById('assign-policy-badge');
+    const assignError = document.getElementById('assign-error');
+    const assignErrorText = document.getElementById('assign-error-text');
+    const assignNombre = document.getElementById('assign-nombre');
+    const assignCuenta = document.getElementById('assign-cuenta');
+    const assignCarrera = document.getElementById('assign-carrera');
+
+    const modalFree = document.getElementById('modal-free');
+    const freeForm = document.getElementById('free-form');
+    const freeIdInput = document.getElementById('free-id');
+    const freeIdText = document.getElementById('free-id-text');
+    const freeSummary = document.getElementById('free-summary');
+
+    const toastEl = document.getElementById('toast');
+
+    // --- SVG Icons Helper ---
+    const ICONS = {
+      unlock: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 7.4-2"></path></svg>`,
+      clock: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>`,
+      infinity: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18.178 8c5.096 0 5.096 8 0 8-5.095 0-7.133-8-12.739-8-4.585 0-4.585 8 0 8 5.606 0 7.644-8 12.74-8z"></path></svg>`,
+      alert: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>`,
+      arrowRight: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="13 6 19 12 13 18"></polyline></svg>`,
+      info: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>`
+    };
+
+    // --- Connection Indicator ---
+    function setConnectionState(state) {
+      connBadge.classList.remove('conn-badge--live', 'conn-badge--local');
+      if (state === 'live') {
+        connBadge.classList.add('conn-badge--live');
+        connStatusText.textContent = 'En vivo';
+      } else if (state === 'local') {
+        connBadge.classList.add('conn-badge--local');
+        connStatusText.textContent = 'Modo local';
+      } else {
+        connStatusText.textContent = 'Conectando…';
+      }
+    }
+
+    if (!navigator.onLine) {
+      setConnectionState('local');
+    }
+
+    window.addEventListener('offline', () => setConnectionState('local'));
+    window.addEventListener('online', () => {
+      if (connStatusText.textContent !== 'En vivo') {
+        setConnectionState('connecting');
+      }
+    });
+
+    // --- Toast Feedback ---
+    function showToast(message, variant = 'success') {
+      clearTimeout(toastTimer);
+      toastEl.className = `toast toast--${variant}`;
+      toastEl.innerHTML = `<span class="toast__dot" aria-hidden="true"></span><span>${escapeHtml(message)}</span>`;
+      // Trigger transition on next frame
+      requestAnimationFrame(() => {
+        toastEl.classList.add('toast--visible');
+      });
+      toastTimer = setTimeout(() => {
+        toastEl.classList.remove('toast--visible');
+      }, 3600);
+    }
+
+    // --- Firebase Real-time Connection & Sync ---
+    function hydrateLocker(defaultLocker, saved) {
+      if (!saved || typeof saved !== 'object') return defaultLocker;
+      const status = VALID_STATUSES.has(saved.status) ? saved.status : 'available';
+      let endTime = null;
+      if (status === 'occupied') {
+        if (defaultLocker.isCoach) {
+          endTime = 'infinity';
+        } else if (typeof saved.endTime === 'number' && Number.isFinite(saved.endTime)) {
+          endTime = saved.endTime;
+        }
+      }
+      return {
+        id: defaultLocker.id,
+        isCoach: defaultLocker.isCoach,
+        status,
+        endTime,
+        nombre: typeof saved.nombre === 'string' ? saved.nombre : null,
+        cuenta: saved.cuenta != null ? String(saved.cuenta) : null,
+        carrera: typeof saved.carrera === 'string' ? saved.carrera : null
+      };
+    }
+
+    onValue(ref(db, '.info/connected'), (snap) => {
+      const connected = snap.val() === true;
+      if (connected) {
+        hasReceivedFirstConnection = true;
+        setConnectionState('live');
+      } else if (hasReceivedFirstConnection || !navigator.onLine) {
+        setConnectionState('local');
+      }
+    });
+
+    const lockersRef = ref(db, 'casilleros');
+    onValue(
+      lockersRef,
+      (snapshot) => {
+        hasReceivedFirstConnection = true;
+        setConnectionState('live');
+        const data = snapshot.val();
+        if (data) {
+          lockers = createDefaultLockers().map(defaultLocker => hydrateLocker(defaultLocker, data[defaultLocker.id]));
+        } else {
+          lockers = createDefaultLockers();
+        }
+        renderGrid();
+        updateClientViewIfActive(false);
+      },
+      () => {
+        setConnectionState('local');
+      }
+    );
+
+    function saveLockerToFirebase(locker) {
+      return set(ref(db, 'casilleros/' + locker.id), locker).catch(() => {
+        setConnectionState('local');
+      });
+    }
+
+    // --- Navigation & Views ---
+    function switchTab(tab, moveFocus = false) {
+      const navButtons = document.querySelectorAll('[data-tab]');
+      navButtons.forEach(btn => {
+        if (btn.dataset.tab === tab) {
+          btn.setAttribute('aria-current', 'page');
+        } else {
+          btn.removeAttribute('aria-current');
+        }
+      });
+
+      viewClient.hidden = true;
+      viewLogin.hidden = true;
+      viewAdmin.hidden = true;
+
+      if (tab === 'client') {
+        viewClient.hidden = false;
+        document.title = 'Mi Casillero UNITEC — Consulta tu casillero';
+        clientLockerInput.value = '';
+        clearClientError();
+        currentClientLocker = null;
+        lastClientPassSignature = '';
+        clientResult.hidden = true;
+        clientResult.innerHTML = '';
+        if (moveFocus) {
+          document.getElementById('client-heading').focus();
+        }
+      } else if (tab === 'admin') {
+        if (isLoggedIn) {
+          viewAdmin.hidden = false;
+          document.title = 'Panel de Control — Mi Casillero UNITEC';
+          renderGrid();
+          if (moveFocus) {
+            document.getElementById('admin-heading').focus();
+          }
+        } else {
+          viewLogin.hidden = false;
+          document.title = 'Acceso Administrador — Mi Casillero UNITEC';
+          hideLoginError();
+          if (moveFocus) {
+            loginUserInput.focus();
+          }
+        }
+      }
+    }
+
+    // --- Authentication (ASCII check preserved) ---
+    function showLoginError(message, invalidFields = { user: true, pass: true }) {
+      loginErrorText.textContent = message;
+      loginError.hidden = false;
+      loginUserInput.setAttribute('aria-invalid', String(Boolean(invalidFields.user)));
+      loginPassInput.setAttribute('aria-invalid', String(Boolean(invalidFields.pass)));
+    }
+
+    function hideLoginError() {
+      loginError.hidden = true;
+      loginUserInput.setAttribute('aria-invalid', 'false');
+      loginPassInput.setAttribute('aria-invalid', 'false');
+    }
+
+    function login() {
+      const user = loginUserInput.value.trim();
+      const pass = loginPassInput.value.trim();
+
+      if (!user || !pass) {
+        showLoginError('Ingresa tu usuario y contraseña para continuar.', {
+          user: !user,
+          pass: !pass
+        });
+        if (!user) {
+          loginUserInput.focus();
+        } else {
+          loginPassInput.focus();
+        }
+        return;
+      }
+
+      if (users[user] && users[user] === toAscii(pass)) {
+        isLoggedIn = true;
+        currentAdminUser = user;
+        adminUserName.textContent = user;
+        hideLoginError();
+        loginUserInput.value = '';
+        loginPassInput.value = '';
+        resetPasswordVisibility();
+        logoutContainer.hidden = false;
+        switchTab('admin', true);
+        showToast(`Sesión iniciada como ${user}.`, 'success');
+      } else {
+        showLoginError('Usuario o contraseña incorrectos. Verifica tus credenciales.', {
+          user: true,
+          pass: true
+        });
+        loginPassInput.focus();
+        loginPassInput.select();
+      }
+    }
+
+    function logout() {
+      isLoggedIn = false;
+      currentAdminUser = '';
+      adminUserName.textContent = '—';
+      logoutContainer.hidden = true;
+      activeFilter = 'all';
+      searchQuery = '';
+      adminSearchInput.value = '';
+      btnClearSearch.hidden = true;
+      syncFilterButtons();
+      switchTab('client', true);
+      showToast('Sesión cerrada correctamente.', 'info');
+    }
+
+    function resetPasswordVisibility() {
+      loginPassInput.type = 'password';
+      togglePassBtn.setAttribute('aria-pressed', 'false');
+      togglePassBtn.setAttribute('aria-label', 'Mostrar contraseña');
+      iconEyeShow.removeAttribute('hidden');
+      iconEyeHide.setAttribute('hidden', '');
+    }
+
+    // --- Time Formatting & Progress ---
+    function formatTime(endTimeMs, now = Date.now()) {
+      if (endTimeMs === 'infinity') return 'Infinito';
+      const diff = endTimeMs - now;
+      if (diff <= 0) return '00:00:00';
+
+      const totalSeconds = Math.floor(diff / 1000);
+      const hours = Math.floor(totalSeconds / 3600);
+      const mins = Math.floor((totalSeconds % 3600) / 60);
+      const secs = totalSeconds % 60;
+      return `${String(hours).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    function getRemainingPercent(endTimeMs, now = Date.now()) {
+      if (!endTimeMs || endTimeMs === 'infinity') return 100;
+      const remaining = Math.max(0, endTimeMs - now);
+      return Math.min(100, Math.max(0, Math.round((remaining / LOAN_DURATION_MS) * 100)));
+    }
+
+    // --- Admin KPIs, Filters & Grid ---
+    function getLockerStats() {
+      let available = 0;
+      let occupied = 0;
+      let expired = 0;
+      let coachTotal = 0;
+      let coachInUse = 0;
+
+      for (const locker of lockers) {
+        if (locker.status === 'available') available++;
+        else if (locker.status === 'occupied') occupied++;
+        else if (locker.status === 'expired') expired++;
+
+        if (locker.isCoach) {
+          coachTotal++;
+          if (locker.status !== 'available') coachInUse++;
+        }
+      }
+
+      return { available, occupied, expired, coachTotal, coachInUse };
+    }
+
+    function updateKpisAndFilterCounts() {
+      const stats = getLockerStats();
+
+      document.getElementById('kpi-available').textContent = String(stats.available);
+      document.getElementById('kpi-occupied').textContent = String(stats.occupied);
+      document.getElementById('kpi-expired').textContent = String(stats.expired);
+      document.getElementById('kpi-coach').textContent = `${stats.coachInUse}/${stats.coachTotal}`;
+
+      const expiredCard = document.getElementById('kpi-expired-card');
+      const expiredMeta = document.getElementById('kpi-expired-meta');
+      if (stats.expired > 0) {
+        expiredCard.classList.add('kpi-tile--alert');
+        expiredMeta.textContent = stats.expired === 1 ? '1 requiere liberación' : `${stats.expired} requieren liberación`;
+      } else {
+        expiredCard.classList.remove('kpi-tile--alert');
+        expiredMeta.textContent = 'Sin vencimientos';
+      }
+
+      document.getElementById('filter-count-all').textContent = String(TOTAL_LOCKERS);
+      document.getElementById('filter-count-available').textContent = String(stats.available);
+      document.getElementById('filter-count-occupied').textContent = String(stats.occupied);
+      document.getElementById('filter-count-expired').textContent = String(stats.expired);
+      document.getElementById('filter-count-coach').textContent = String(stats.coachTotal);
+    }
+
+    function syncFilterButtons() {
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.setAttribute('aria-pressed', String(btn.dataset.filter === activeFilter));
+      });
+    }
+
+    function matchesSearch(locker, rawQuery) {
+      if (!rawQuery) return true;
+      const q = rawQuery.trim().toLowerCase();
+      if (!q) return true;
+
+      const paddedId = padLockerId(locker.id);
+      const rawId = String(locker.id);
+      const coachText = locker.isCoach ? 'coach' : '';
+      const haystack = [
+        paddedId,
+        rawId,
+        `#${paddedId}`,
+        `#${rawId}`,
+        locker.nombre || '',
+        locker.cuenta || '',
+        locker.carrera || '',
+        coachText
+      ].join(' ').toLowerCase();
+
+      return haystack.includes(q);
+    }
+
+    function getFilteredLockers() {
+      return lockers.filter(locker => {
+        if (activeFilter === 'available' && locker.status !== 'available') return false;
+        if (activeFilter === 'occupied' && locker.status !== 'occupied') return false;
+        if (activeFilter === 'expired' && locker.status !== 'expired') return false;
+        if (activeFilter === 'coach' && !locker.isCoach) return false;
+        return matchesSearch(locker, searchQuery);
+      });
+    }
+
+    function renderGrid() {
+      updateKpisAndFilterCounts();
+      if (!isLoggedIn || viewAdmin.hidden) return;
+
+      const activeTile = lockersGrid.contains(document.activeElement)
+        ? document.activeElement.closest('[data-locker-id]')
+        : null;
+      const activeLockerId = activeTile ? activeTile.dataset.lockerId : null;
+
+      const filtered = getFilteredLockers();
+      const now = Date.now();
+
+      gridSummary.textContent = filtered.length === TOTAL_LOCKERS
+        ? `Mostrando ${TOTAL_LOCKERS} de ${TOTAL_LOCKERS} casilleros`
+        : `Mostrando ${filtered.length} de ${TOTAL_LOCKERS} casilleros`;
+
+      if (filtered.length === 0) {
+        timerNodes.clear();
+        lockersGrid.innerHTML = '';
+        lockersGrid.hidden = true;
+        gridEmpty.hidden = false;
+        const trimmed = searchQuery.trim();
+        gridEmptyDesc.textContent = trimmed
+          ? `No hay coincidencias para "${trimmed}" con el filtro seleccionado.`
+          : 'No hay casilleros en esta categoría por el momento.';
+        return;
+      }
+
+      gridEmpty.hidden = true;
+      lockersGrid.hidden = false;
+
+      const html = filtered.map(locker => {
+        const num = padLockerId(locker.id);
+        const coachBadge = locker.isCoach
+          ? `<span class="locker-tile__coach">Coach</span>`
+          : '';
+
+        const safeNombre = escapeHtml(locker.nombre || '');
+        const safeCuenta = escapeHtml(locker.cuenta || '');
+        const safeCarrera = escapeHtml(locker.carrera || '');
+        const subLine = [safeCuenta, safeCarrera].filter(Boolean).join(' · ');
+
+        let statusHtml = '';
+        let footHtml = '';
+        let actionHint = '';
+
+        if (locker.status === 'available') {
+          statusHtml = `${ICONS.unlock}<span>Disponible</span>`;
+          footHtml = `<div class="locker-tile__cta"><span>Asignar</span>${ICONS.arrowRight}</div>`;
+          actionHint = 'Pulsar para asignar';
+        } else if (locker.status === 'occupied') {
+          const timerContent = locker.isCoach
+            ? `${ICONS.infinity}<span class="visually-hidden">Ocupado, </span><span>Ilimitado</span>`
+            : `${ICONS.clock}<span class="visually-hidden">Ocupado, tiempo restante </span><span class="locker-tile__timer" data-timer-id="${locker.id}">${formatTime(locker.endTime, now)}</span>`;
+          statusHtml = timerContent;
+          footHtml = `
+            <div class="locker-tile__name" title="${safeNombre}">${safeNombre || 'Sin nombre'}</div>
+            <div class="locker-tile__sub" title="${subLine}">${subLine || '—'}</div>
+          `;
+          actionHint = 'Pulsar para liberar';
+        } else {
+          statusHtml = `${ICONS.alert}<span>Expirado</span>`;
+          footHtml = `
+            <div class="locker-tile__name" title="${safeNombre}">${safeNombre || 'Sin nombre'}</div>
+            <div class="locker-tile__sub" title="${subLine}">${subLine || '—'}</div>
+          `;
+          actionHint = 'Pulsar para liberar';
         }
 
-        // --- NAVEGACIÓN ---
-        function switchTab(tab) {
-            document.getElementById('tab-client').className = tab === 'client' 
-                ? 'border-unitec-blue text-unitec-blue inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium'
-                : 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium';
-            
-            document.getElementById('tab-admin').className = tab === 'admin' 
-                ? 'border-unitec-blue text-unitec-blue inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium'
-                : 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium';
+        return `
+          <button
+            type="button"
+            class="locker-tile locker-tile--${locker.status}"
+            data-locker-id="${locker.id}"
+          >
+            <div class="locker-tile__head">
+              <span class="locker-tile__num"><span class="visually-hidden">Casillero </span>${num}</span>
+              ${coachBadge}
+            </div>
+            <div class="locker-tile__status">${statusHtml}</div>
+            <div class="locker-tile__foot">${footHtml}</div>
+            <span class="visually-hidden"> — ${actionHint}</span>
+          </button>
+        `;
+      }).join('');
 
-            document.getElementById('tab-client-mobile').className = tab === 'client'
-                ? 'flex-1 text-center py-3 border-b-2 border-unitec-blue text-unitec-blue text-sm font-medium'
-                : 'flex-1 text-center py-3 border-b-2 border-transparent text-gray-500 text-sm font-medium';
-            
-            document.getElementById('tab-admin-mobile').className = tab === 'admin'
-                ? 'flex-1 text-center py-3 border-b-2 border-unitec-blue text-unitec-blue text-sm font-medium'
-                : 'flex-1 text-center py-3 border-b-2 border-transparent text-gray-500 text-sm font-medium';
+      lockersGrid.innerHTML = html;
 
-            document.getElementById('view-client').classList.add('hidden');
-            document.getElementById('view-login').classList.add('hidden');
-            document.getElementById('view-admin').classList.add('hidden');
+      timerNodes.clear();
+      lockersGrid.querySelectorAll('[data-timer-id]').forEach(el => {
+        timerNodes.set(Number(el.dataset.timerId), el);
+      });
 
-            if (tab === 'client') {
-                document.getElementById('view-client').classList.remove('hidden');
-                document.getElementById('client-locker-input').value = '';
-                document.getElementById('client-result').classList.add('hidden');
-            } else if (tab === 'admin') {
-                if (isLoggedIn) {
-                    document.getElementById('view-admin').classList.remove('hidden');
-                    renderGrid();
-                } else {
-                    document.getElementById('view-login').classList.remove('hidden');
-                }
+      if (activeLockerId) {
+        const restored = lockersGrid.querySelector(`[data-locker-id="${activeLockerId}"]`);
+        if (restored) {
+          restored.focus({ preventScroll: true });
+        }
+      }
+    }
+
+    // --- Dialogs (Native <dialog> + Light-Dismiss Fallback) ---
+    function setupDialogLightDismissFallback() {
+      if (!('closedBy' in HTMLDialogElement.prototype)) {
+        const outside = (e, dialog) => {
+          const r = dialog.getBoundingClientRect();
+          return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+        };
+        for (const dialog of document.querySelectorAll('dialog[closedby="any"]')) {
+          let pressedOutside = false;
+          dialog.addEventListener('pointerdown', (e) => {
+            pressedOutside = outside(e, dialog);
+          });
+          dialog.addEventListener('pointerup', (e) => {
+            if (pressedOutside && outside(e, dialog)) {
+              dialog.close();
             }
+          });
+        }
+      }
+    }
+
+    function clearAssignValidation() {
+      assignError.hidden = true;
+      [
+        [assignNombre, 'assign-nombre-err'],
+        [assignCuenta, 'assign-cuenta-err'],
+        [assignCarrera, 'assign-carrera-err']
+      ].forEach(([input, errId]) => {
+        input.setAttribute('aria-invalid', 'false');
+        const errEl = document.getElementById(errId);
+        errEl.hidden = true;
+        errEl.textContent = '';
+      });
+    }
+
+    function handleLockerClick(id) {
+      const locker = lockers.find(l => l.id === id);
+      if (!locker) return;
+
+      const num = padLockerId(locker.id);
+
+      if (locker.status === 'available') {
+        assignForm.reset();
+        clearAssignValidation();
+        assignIdInput.value = String(locker.id);
+        assignTitle.textContent = `Asignar casillero ${num}`;
+
+        if (locker.isCoach) {
+          assignPolicyBadge.classList.add('dialog-policy-badge--coach');
+          assignDesc.textContent = 'Casillero exclusivo Coach · Tiempo ilimitado';
+        } else {
+          assignPolicyBadge.classList.remove('dialog-policy-badge--coach');
+          assignDesc.textContent = 'Casillero alumno regular · Préstamo de 3 horas';
         }
 
-        // --- LOGIN (con verificación ASCII) ---
-        function login() {
-            const user = document.getElementById('login-user').value.trim();
-            const pass = document.getElementById('login-pass').value.trim();
-            
-            if (users[user] && users[user] === toAscii(pass)) {
-                isLoggedIn = true;
-                document.getElementById('login-error').classList.add('hidden');
-                document.getElementById('login-user').value = '';
-                document.getElementById('login-pass').value = '';
-                document.getElementById('logout-container').style.display = 'flex';
-                switchTab('admin');
-            } else {
-                document.getElementById('login-error').classList.remove('hidden');
-            }
-        }
+        modalAssign.showModal();
+        assignNombre.focus();
+      } else {
+        freeIdInput.value = String(locker.id);
+        freeIdText.textContent = `#${num}`;
+        const statusLabel = locker.status === 'expired' ? 'Expirado' : 'Ocupado';
+        const timeInfo = locker.isCoach
+          ? '∞ Tiempo ilimitado (Coach)'
+          : locker.status === 'expired'
+            ? 'Tiempo concluido'
+            : `${formatTime(locker.endTime)} restantes`;
 
-        function logout() {
-            isLoggedIn = false;
-            document.getElementById('logout-container').style.display = 'none';
-            switchTab('client');
-        }
+        freeSummary.innerHTML = `
+          <div class="dialog-summary-row">
+            <dt>Casillero</dt>
+            <dd class="mono-num">#${num}${locker.isCoach ? ' · Coach' : ''}</dd>
+          </div>
+          <div class="dialog-summary-row">
+            <dt>Estado</dt>
+            <dd>${statusLabel}</dd>
+          </div>
+          <div class="dialog-summary-row">
+            <dt>Titular</dt>
+            <dd>${escapeHtml(locker.nombre || '—')}</dd>
+          </div>
+          <div class="dialog-summary-row">
+            <dt>Cuenta</dt>
+            <dd class="mono-num">${escapeHtml(locker.cuenta || '—')}</dd>
+          </div>
+          <div class="dialog-summary-row">
+            <dt>Carrera</dt>
+            <dd>${escapeHtml(locker.carrera || '—')}</dd>
+          </div>
+          <div class="dialog-summary-row">
+            <dt>Tiempo</dt>
+            <dd class="mono-num">${escapeHtml(timeInfo)}</dd>
+          </div>
+        `;
 
-        // --- PANEL ADMIN ---
-        function renderGrid() {
-            if (!isLoggedIn || document.getElementById('view-admin').classList.contains('hidden')) return;
-            
-            const grid = document.getElementById('lockers-grid');
-            grid.innerHTML = '';
+        modalFree.showModal();
+        document.getElementById('btn-free-cancel').focus();
+      }
+    }
 
-            lockers.forEach(locker => {
-                const isCoach = locker.isCoach;
-                const coachBadge = isCoach ? `<div class="absolute -top-2 -right-2 bg-unitec-orange text-white text-[10px] font-bold px-2 py-1 rounded-full shadow-sm z-10">COACH</div>` : '';
-                
-                let btnClass = '';
-                let content = '';
+    function confirmAssign() {
+      const id = parseInt(assignIdInput.value, 10);
+      const locker = lockers.find(l => l.id === id);
+      if (!locker) return;
 
-                if (locker.status === 'available') {
-                    btnClass = 'bg-white border-2 border-gray-300 hover:border-unitec-blue hover:shadow-md';
-                    content = `
-                        <div class="text-gray-500 font-bold text-3xl mb-1">${locker.id}</div>
-                        <div class="text-gray-400 text-sm uppercase tracking-wide font-semibold">Disponible</div>
-                    `;
-                } else if (locker.status === 'occupied') {
-                    btnClass = 'bg-unitec-blue/10 border-2 border-unitec-blue shadow-md';
-                    const timeText = isCoach ? '<i class="fas fa-infinity text-xl"></i>' : formatTime(locker.endTime);
-                    content = `
-                        <div class="text-unitec-blue font-bold text-3xl mb-1">${locker.id}</div>
-                        <div class="text-unitec-blue font-mono font-bold text-lg timer-display">${timeText}</div>
-                        <div class="mt-2 text-center w-full px-2">
-                            <div class="text-gray-800 text-xs font-bold truncate">${locker.nombre || ''}</div>
-                            <div class="text-gray-600 text-[10px] truncate">${locker.cuenta || ''} | ${locker.carrera || ''}</div>
-                        </div>
-                    `;
-                } else if (locker.status === 'expired') {
-                    btnClass = 'bg-unitec-orange/10 border-2 border-unitec-orange shadow-md animate-pulse';
-                    content = `
-                        <div class="text-unitec-orange font-bold text-3xl mb-1">${locker.id}</div>
-                        <div class="text-unitec-orange font-bold text-sm uppercase">¡Expirado!</div>
-                        <div class="mt-2 text-center w-full px-2">
-                            <div class="text-gray-800 text-xs font-bold truncate">${locker.nombre || ''}</div>
-                            <div class="text-gray-600 text-[10px] truncate">${locker.cuenta || ''} | ${locker.carrera || ''}</div>
-                        </div>
-                    `;
-                }
+      const nombre = assignNombre.value.trim();
+      const cuenta = assignCuenta.value.trim();
+      const carrera = assignCarrera.value.trim();
 
-                grid.innerHTML += `
-                    <button onclick="handleLockerClick(${locker.id})" class="relative min-h-[9rem] py-3 px-1 rounded-xl flex flex-col items-center justify-center transition-all duration-200 transform hover:-translate-y-1 ${btnClass}">
-                        ${coachBadge}
-                        ${content}
-                    </button>
-                `;
-            });
-        }
+      clearAssignValidation();
 
-        function handleLockerClick(id) {
-            const locker = lockers.find(l => l.id === id);
-            if (locker.status === 'available') {
-                document.getElementById('assign-nombre').value = '';
-                document.getElementById('assign-cuenta').value = '';
-                document.getElementById('assign-carrera').value = '';
+      const missing = [];
+      if (!nombre) {
+        missing.push(assignNombre);
+        assignNombre.setAttribute('aria-invalid', 'true');
+        const el = document.getElementById('assign-nombre-err');
+        el.textContent = 'Ingresa el nombre completo.';
+        el.hidden = false;
+      }
+      if (!cuenta) {
+        missing.push(assignCuenta);
+        assignCuenta.setAttribute('aria-invalid', 'true');
+        const el = document.getElementById('assign-cuenta-err');
+        el.textContent = 'Ingresa el número de cuenta.';
+        el.hidden = false;
+      }
+      if (!carrera) {
+        missing.push(assignCarrera);
+        assignCarrera.setAttribute('aria-invalid', 'true');
+        const el = document.getElementById('assign-carrera-err');
+        el.textContent = 'Ingresa la carrera.';
+        el.hidden = false;
+      }
 
-                document.getElementById('assign-id').value = id;
-                document.getElementById('assign-title').innerText = `Asignar Casillero ${id}`;
-                document.getElementById('assign-desc').innerText = locker.isCoach 
-                    ? "Casillero para COACH. Tiempo INFINITO."
-                    : "Casillero alumno regular. Tiempo de 3 HORAS.";
-                document.getElementById('modal-assign').classList.remove('hidden');
-            } else {
-                document.getElementById('free-id').value = id;
-                document.getElementById('free-id-text').innerText = `#${id}`;
-                document.getElementById('modal-free').classList.remove('hidden');
-            }
-        }
+      if (missing.length > 0) {
+        assignErrorText.textContent = 'Completa los datos obligatorios marcados para asignar el casillero.';
+        assignError.hidden = false;
+        missing[0].focus();
+        return;
+      }
 
-        function confirmAssign() {
-            const id = parseInt(document.getElementById('assign-id').value);
-            const locker = lockers.find(l => l.id === id);
-            
-            const nombre = document.getElementById('assign-nombre').value.trim();
-            const cuenta = document.getElementById('assign-cuenta').value.trim();
-            const carrera = document.getElementById('assign-carrera').value.trim();
+      locker.status = 'occupied';
+      locker.nombre = nombre;
+      locker.cuenta = cuenta;
+      locker.carrera = carrera;
+      locker.endTime = locker.isCoach ? 'infinity' : Date.now() + LOAN_DURATION_MS;
 
-            if (!nombre || !cuenta || !carrera) {
-                alert("Por favor completa todos los datos del alumno (Nombre, Cuenta y Carrera).");
-                return;
-            }
-            
-            locker.status = 'occupied';
-            locker.nombre = nombre;
-            locker.cuenta = cuenta;
-            locker.carrera = carrera;
-            locker.endTime = locker.isCoach ? 'infinity' : Date.now() + (3 * 60 * 60 * 1000);
-            
+      saveLockerToFirebase(locker);
+      modalAssign.close();
+      renderGrid();
+      updateClientViewIfActive(false);
+      const assignedTile = lockersGrid.querySelector(`[data-locker-id="${locker.id}"]`);
+      if (assignedTile) {
+        assignedTile.focus({ preventScroll: true });
+      } else {
+        gridSummary.focus({ preventScroll: true });
+      }
+      showToast(`Casillero ${padLockerId(locker.id)} asignado a ${nombre}.`, 'success');
+    }
+
+    function confirmFree() {
+      const id = parseInt(freeIdInput.value, 10);
+      const locker = lockers.find(l => l.id === id);
+      if (!locker) return;
+
+      locker.status = 'available';
+      locker.endTime = null;
+      locker.nombre = null;
+      locker.cuenta = null;
+      locker.carrera = null;
+
+      saveLockerToFirebase(locker);
+      modalFree.close();
+      renderGrid();
+      updateClientViewIfActive(false);
+      const freedTile = lockersGrid.querySelector(`[data-locker-id="${locker.id}"]`);
+      if (freedTile) {
+        freedTile.focus({ preventScroll: true });
+      } else {
+        gridSummary.focus({ preventScroll: true });
+      }
+      showToast(`Casillero ${padLockerId(locker.id)} liberado y disponible.`, 'info');
+    }
+
+    function closeModal(modalId) {
+      const dialog = document.getElementById(modalId);
+      if (dialog && dialog.open) {
+        dialog.close();
+      }
+    }
+
+    // --- Student Lookup ("Mi casillero") ---
+    function showClientError(message) {
+      clientInputError.textContent = message;
+      clientInputError.hidden = false;
+      clientLockerInput.setAttribute('aria-invalid', 'true');
+    }
+
+    function clearClientError() {
+      clientInputError.textContent = '';
+      clientInputError.hidden = true;
+      clientLockerInput.setAttribute('aria-invalid', 'false');
+    }
+
+    function stepClientLocker(delta) {
+      const current = parseInt(clientLockerInput.value.trim(), 10);
+      let next;
+      if (Number.isNaN(current)) {
+        next = delta > 0 ? 1 : TOTAL_LOCKERS;
+      } else {
+        next = Math.min(TOTAL_LOCKERS, Math.max(1, current + delta));
+      }
+      clientLockerInput.value = padLockerId(next);
+      clearClientError();
+    }
+
+    function checkClientLocker() {
+      const raw = clientLockerInput.value.trim();
+      const id = parseInt(raw, 10);
+
+      if (!/^\d{1,2}$/.test(raw) || Number.isNaN(id) || id < 1 || id > TOTAL_LOCKERS) {
+        showClientError(`Ingresa un número de casillero válido entre 1 y ${TOTAL_LOCKERS}.`);
+        clientLockerInput.focus();
+        clientLockerInput.select();
+        return;
+      }
+
+      clearClientError();
+      clientLockerInput.value = padLockerId(id);
+      currentClientLocker = id;
+      lastClientPassSignature = '';
+      updateClientViewIfActive(true);
+      clientResult.hidden = false;
+    }
+
+    function buildClientPassSignature(locker) {
+      return [
+        locker.id,
+        locker.status,
+        locker.isCoach,
+        locker.nombre || '',
+        locker.cuenta || '',
+        locker.carrera || '',
+        locker.endTime || ''
+      ].join('|');
+    }
+
+    function updateClientViewIfActive(forceRender = false) {
+      if (!currentClientLocker || viewClient.hidden) return;
+
+      const locker = lockers.find(l => l.id === currentClientLocker);
+      if (!locker) return;
+
+      const signature = buildClientPassSignature(locker);
+      const num = padLockerId(locker.id);
+
+      if (!forceRender && signature === lastClientPassSignature) {
+        updateClientPassTimersInPlace(locker);
+        return;
+      }
+
+      lastClientPassSignature = signature;
+
+      const coachPill = locker.isCoach
+        ? `<span class="coach-pill">Coach</span>`
+        : '';
+
+      if (locker.status === 'available') {
+        clientResult.innerHTML = `
+          <article class="status-pass status-pass--available" aria-label="Estado del casillero ${num}">
+            <div class="pass-head">
+              <div class="pass-id-group">
+                <span class="pass-kicker">Casillero</span>
+                <div class="pass-number-row">
+                  <span class="pass-number">${num}</span>
+                  ${coachPill}
+                </div>
+              </div>
+              <span class="status-pill status-pill--available">${ICONS.unlock}<span>Disponible</span></span>
+            </div>
+            <div class="pass-body">
+              <div class="pass-available-msg">
+                ${ICONS.info}
+                <div>
+                  <h2 class="pass-available-title">Actualmente sin asignar</h2>
+                  <p class="pass-available-desc">${locker.isCoach
+                    ? 'Este casillero es exclusivo para Coach (tiempo ilimitado). Solicita su asignación en mostrador.'
+                    : 'Este casillero está disponible para préstamo estándar de 3 horas. Acude al mostrador para solicitarlo.'}</p>
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+        clientAnnounce.textContent = `Casillero ${num}: actualmente disponible sin asignar.`;
+      } else if (locker.status === 'occupied') {
+        const safeNombre = escapeHtml(locker.nombre || '—');
+        const safeCuenta = escapeHtml(locker.cuenta || '—');
+        const safeCarrera = escapeHtml(locker.carrera || '—');
+
+        const now = Date.now();
+        const pct = getRemainingPercent(locker.endTime, now);
+        const lowTimeClass = !locker.isCoach && (locker.endTime - now) < (15 * 60 * 1000)
+          ? ' progress-fill--low'
+          : '';
+
+        const timerSection = locker.isCoach
+          ? `
+            <div class="pass-timer-block">
+              <div class="pass-timer-header">
+                <span class="pass-timer-label">Vigencia del préstamo</span>
+              </div>
+              <div class="pass-timer-value pass-timer-value--coach">
+                ${ICONS.infinity}
+                <span>Tiempo ilimitado</span>
+              </div>
+            </div>
+          `
+          : `
+            <div class="pass-timer-block">
+              <div class="pass-timer-header">
+                <span class="pass-timer-label">Tiempo restante</span>
+                <span class="pass-timer-pct mono-num" data-client-pct>${pct}%</span>
+              </div>
+              <div class="pass-timer-value" data-client-timer>${formatTime(locker.endTime, now)}</div>
+              <div
+                class="progress-track"
+                role="progressbar"
+                aria-label="Porcentaje de tiempo restante de 3 horas"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                aria-valuenow="${pct}"
+                data-client-progressbar
+              >
+                <div class="progress-fill${lowTimeClass}" style="width: ${pct}%" data-client-progress></div>
+              </div>
+            </div>
+          `;
+
+        clientResult.innerHTML = `
+          <article class="status-pass status-pass--occupied" aria-label="Pase del casillero ${num}">
+            <div class="pass-head">
+              <div class="pass-id-group">
+                <span class="pass-kicker">Tu casillero</span>
+                <div class="pass-number-row">
+                  <span class="pass-number">${num}</span>
+                  ${coachPill}
+                </div>
+              </div>
+              <span class="status-pill status-pill--occupied">${ICONS.clock}<span>Ocupado</span></span>
+            </div>
+            <div class="pass-body">
+              <dl class="pass-meta">
+                <div class="pass-meta-row">
+                  <dt>Titular</dt>
+                  <dd>${safeNombre}</dd>
+                </div>
+                <div class="pass-meta-row">
+                  <dt>Número de cuenta</dt>
+                  <dd class="mono-num">${safeCuenta}</dd>
+                </div>
+                <div class="pass-meta-row">
+                  <dt>Carrera</dt>
+                  <dd>${safeCarrera}</dd>
+                </div>
+              </dl>
+              ${timerSection}
+            </div>
+          </article>
+        `;
+        clientAnnounce.textContent = locker.isCoach
+          ? `Casillero ${num}, Coach, ocupado por ${locker.nombre || 'titular'}, tiempo ilimitado.`
+          : `Casillero ${num}, ocupado por ${locker.nombre || 'titular'}, tiempo restante ${formatTime(locker.endTime)}.`;
+      } else if (locker.status === 'expired') {
+        const safeNombre = escapeHtml(locker.nombre || '—');
+        const safeCuenta = escapeHtml(locker.cuenta || '—');
+        const safeCarrera = escapeHtml(locker.carrera || '—');
+
+        clientResult.innerHTML = `
+          <article class="status-pass status-pass--expired" aria-label="Alerta de casillero ${num} expirado">
+            <div class="pass-head">
+              <div class="pass-id-group">
+                <span class="pass-kicker">Tu casillero</span>
+                <div class="pass-number-row">
+                  <span class="pass-number">${num}</span>
+                  ${coachPill}
+                </div>
+              </div>
+              <span class="status-pill status-pill--expired">${ICONS.alert}<span>Expirado</span></span>
+            </div>
+            <div class="pass-body">
+              <dl class="pass-meta">
+                <div class="pass-meta-row">
+                  <dt>Titular</dt>
+                  <dd>${safeNombre}</dd>
+                </div>
+                <div class="pass-meta-row">
+                  <dt>Número de cuenta</dt>
+                  <dd class="mono-num">${safeCuenta}</dd>
+                </div>
+                <div class="pass-meta-row">
+                  <dt>Carrera</dt>
+                  <dd>${safeCarrera}</dd>
+                </div>
+              </dl>
+              <div class="pass-expired-notice" role="alert">
+                ${ICONS.alert}
+                <div>
+                  <h2 class="pass-expired-title">Tiempo de préstamo expirado</h2>
+                  <p class="pass-expired-desc">Tu periodo de 3 horas ha concluido. Por favor desocupa el casillero y entrega la llave en el mostrador para liberarlo.</p>
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+        clientAnnounce.textContent = `Casillero ${num}: tiempo expirado. Por favor desocupa el casillero.`;
+      }
+    }
+
+    function updateClientPassTimersInPlace(locker, now = Date.now()) {
+      if (!locker || locker.status !== 'occupied' || locker.isCoach || !locker.endTime) return;
+      const timerEl = clientResult.querySelector('[data-client-timer]');
+      const progressEl = clientResult.querySelector('[data-client-progress]');
+      const progressBarEl = clientResult.querySelector('[data-client-progressbar]');
+      const pctEl = clientResult.querySelector('[data-client-pct]');
+
+      const formatted = formatTime(locker.endTime, now);
+      const pct = getRemainingPercent(locker.endTime, now);
+
+      if (timerEl) timerEl.textContent = formatted;
+      if (pctEl) pctEl.textContent = `${pct}%`;
+      if (progressEl) {
+        progressEl.style.width = `${pct}%`;
+        const isLow = (locker.endTime - now) < (15 * 60 * 1000);
+        progressEl.classList.toggle('progress-fill--low', isLow);
+      }
+      if (progressBarEl) {
+        progressBarEl.setAttribute('aria-valuenow', String(pct));
+      }
+    }
+
+    // --- Reloj Global (In-Place Timer Updates — ZERO DOM Thrash) ---
+    setInterval(() => {
+      let statusTransitioned = false;
+      const now = Date.now();
+
+      for (const locker of lockers) {
+        if (locker.status === 'occupied' && !locker.isCoach && locker.endTime) {
+          const diff = locker.endTime - now;
+          if (diff <= 0) {
+            locker.status = 'expired';
             saveLockerToFirebase(locker);
-            closeModal('modal-assign');
-        }
-
-        function confirmFree() {
-            const id = parseInt(document.getElementById('free-id').value);
-            const locker = lockers.find(l => l.id === id);
-            
-            locker.status = 'available';
-            locker.endTime = null;
-            locker.nombre = null;
-            locker.cuenta = null;
-            locker.carrera = null;
-            
-            saveLockerToFirebase(locker);
-            closeModal('modal-free');
-        }
-
-        function closeModal(modalId) {
-            document.getElementById(modalId).classList.add('hidden');
-        }
-
-        function formatTime(endTimeMs) {
-            if (endTimeMs === 'infinity') return 'Infinito';
-            const diff = endTimeMs - Date.now();
-            if (diff <= 0) return '00:00:00';
-            
-            const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
-            const mins = Math.floor((diff / 1000 / 60) % 60);
-            const secs = Math.floor((diff / 1000) % 60);
-            return `${hours.toString().padStart(2, '0')}:${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
-        }
-
-        // --- MI CASILLERO (CLIENTE) ---
-        function checkClientLocker() {
-            const input = document.getElementById('client-locker-input').value;
-            const id = parseInt(input);
-            const resultDiv = document.getElementById('client-result');
-
-            if (isNaN(id) || id < 1 || id > TOTAL_LOCKERS) {
-                alert("Por favor ingresa un número de casillero válido (1-40).");
-                return;
+            statusTransitioned = true;
+          } else if (isLoggedIn && !viewAdmin.hidden) {
+            const timerEl = timerNodes.get(locker.id);
+            if (timerEl) {
+              timerEl.textContent = formatTime(locker.endTime, now);
             }
-
-            currentClientLocker = id;
-            updateClientViewIfActive();
-            resultDiv.classList.remove('hidden');
+          }
         }
+      }
 
-        function updateClientViewIfActive() {
-            if (!currentClientLocker || document.getElementById('view-client').classList.contains('hidden')) return;
+      if (statusTransitioned) {
+        renderGrid();
+        updateClientViewIfActive(false);
+      } else if (currentClientLocker && !viewClient.hidden) {
+        const activeLocker = lockers.find(l => l.id === currentClientLocker);
+        updateClientPassTimersInPlace(activeLocker, now);
+      }
+    }, 1000);
 
-            const locker = lockers.find(l => l.id === currentClientLocker);
-            const resultDiv = document.getElementById('client-result');
-            
-            const coachTag = locker.isCoach ? `<span class="bg-unitec-orange text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider mb-2 inline-block">Casillero Coach</span>` : '';
+    // --- Event Listeners ---
+    document.querySelectorAll('[data-tab]').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab, true));
+    });
 
-            if (locker.status === 'available') {
-                resultDiv.innerHTML = `
-                    <div class="bg-white border-2 border-gray-300 rounded-xl p-8">
-                        ${coachTag}
-                        <h3 class="text-gray-500 text-xl font-medium">Casillero</h3>
-                        <div class="text-6xl font-black text-gray-400 my-2">${locker.id}</div>
-                        <div class="text-gray-500 font-bold mt-4"><i class="fas fa-info-circle"></i> Actualmente sin asignar</div>
-                    </div>`;
-            } else if (locker.status === 'occupied') {
-                const timeStr = locker.isCoach ? '<i class="fas fa-infinity text-4xl"></i>' : formatTime(locker.endTime);
-                resultDiv.innerHTML = `
-                    <div class="bg-unitec-blue/10 border-2 border-unitec-blue rounded-xl p-6 shadow-lg transform scale-105 transition-transform">
-                        ${coachTag}
-                        <h3 class="text-unitec-blue text-xl font-medium">Tu Casillero</h3>
-                        <div class="text-7xl font-black text-unitec-blue my-1">${locker.id}</div>
-                        <div class="bg-white/80 rounded-lg p-3 my-4 border border-unitec-blue/30">
-                            <div class="text-gray-900 font-bold text-lg">${locker.nombre || ''}</div>
-                            <div class="text-gray-700 text-sm font-medium">Cuenta: ${locker.cuenta || ''}</div>
-                            <div class="text-gray-700 text-sm font-medium">${locker.carrera || ''}</div>
-                        </div>
-                        <p class="text-unitec-blue text-xs uppercase tracking-wide font-bold mt-2 mb-1">Tiempo Restante</p>
-                        <div class="text-4xl font-mono font-bold text-unitec-blue">${timeStr}</div>
-                    </div>`;
-            } else if (locker.status === 'expired') {
-                resultDiv.innerHTML = `
-                    <div class="bg-unitec-orange/10 border-2 border-unitec-orange rounded-xl p-6 shadow-lg animate-pulse">
-                        ${coachTag}
-                        <h3 class="text-unitec-orange text-xl font-medium">Tu Casillero</h3>
-                        <div class="text-7xl font-black text-unitec-orange my-1">${locker.id}</div>
-                        <div class="bg-white/80 rounded-lg p-3 my-4 border border-unitec-orange/30">
-                            <div class="text-gray-900 font-bold text-lg">${locker.nombre || ''}</div>
-                            <div class="text-gray-700 text-sm font-medium">Cuenta: ${locker.cuenta || ''}</div>
-                            <div class="text-gray-700 text-sm font-medium">${locker.carrera || ''}</div>
-                        </div>
-                        <div class="text-unitec-orange font-bold text-xl uppercase mt-4"><i class="fas fa-exclamation-triangle"></i> ¡Tiempo Expirado!</div>
-                        <p class="text-unitec-orange text-sm mt-1 font-medium">Por favor desocupa el casillero.</p>
-                    </div>`;
+    document.getElementById('btn-logout').addEventListener('click', logout);
+    document.getElementById('btn-back-client').addEventListener('click', () => switchTab('client', true));
+
+    // Student lookup controls
+    document.getElementById('btn-step-dec').addEventListener('click', () => stepClientLocker(-1));
+    document.getElementById('btn-step-inc').addEventListener('click', () => stepClientLocker(1));
+
+    clientLockerInput.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        stepClientLocker(1);
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        stepClientLocker(-1);
+      }
+    });
+
+    clientLockerInput.addEventListener('input', () => {
+      const digitsOnly = clientLockerInput.value.replace(/\D/g, '').slice(0, 2);
+      if (clientLockerInput.value !== digitsOnly) {
+        clientLockerInput.value = digitsOnly;
+      }
+      if (!clientInputError.hidden) {
+        clearClientError();
+      }
+    });
+
+    clientLookupForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      checkClientLocker();
+    });
+
+    // Login controls
+    loginForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      login();
+    });
+
+    [loginUserInput, loginPassInput].forEach(input => {
+      input.addEventListener('input', () => {
+        if (!loginError.hidden) hideLoginError();
+      });
+    });
+
+    togglePassBtn.addEventListener('click', () => {
+      const showing = loginPassInput.type === 'text';
+      loginPassInput.type = showing ? 'password' : 'text';
+      togglePassBtn.setAttribute('aria-pressed', String(!showing));
+      togglePassBtn.setAttribute('aria-label', showing ? 'Mostrar contraseña' : 'Ocultar contraseña');
+      iconEyeShow.toggleAttribute('hidden', !showing);
+      iconEyeHide.toggleAttribute('hidden', showing);
+    });
+
+    // Admin filters & search
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeFilter = btn.dataset.filter;
+        syncFilterButtons();
+        renderGrid();
+      });
+    });
+
+    adminSearchForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      searchQuery = adminSearchInput.value;
+      btnClearSearch.hidden = searchQuery.length === 0;
+      renderGrid();
+    });
+
+    adminSearchInput.addEventListener('input', () => {
+      searchQuery = adminSearchInput.value;
+      btnClearSearch.hidden = searchQuery.length === 0;
+      renderGrid();
+    });
+
+    btnClearSearch.addEventListener('click', () => {
+      adminSearchInput.value = '';
+      searchQuery = '';
+      btnClearSearch.hidden = true;
+      renderGrid();
+      adminSearchInput.focus();
+    });
+
+    document.getElementById('btn-reset-filters').addEventListener('click', () => {
+      activeFilter = 'all';
+      searchQuery = '';
+      adminSearchInput.value = '';
+      btnClearSearch.hidden = true;
+      syncFilterButtons();
+      renderGrid();
+      adminSearchInput.focus();
+    });
+
+    // Event delegation on locker grid
+    lockersGrid.addEventListener('click', (e) => {
+      const tile = e.target.closest('[data-locker-id]');
+      if (!tile) return;
+      const id = parseInt(tile.dataset.lockerId, 10);
+      if (!Number.isNaN(id)) {
+        handleLockerClick(id);
+      }
+    });
+
+    // Dialog close buttons & form submissions
+    document.querySelectorAll('[data-close-dialog]').forEach(btn => {
+      btn.addEventListener('click', () => closeModal(btn.dataset.closeDialog));
+    });
+
+    [assignNombre, assignCuenta, assignCarrera].forEach(input => {
+      input.addEventListener('input', () => {
+        if (input.getAttribute('aria-invalid') === 'true') {
+          input.setAttribute('aria-invalid', 'false');
+          const errId = input.getAttribute('aria-describedby');
+          if (errId) {
+            const errEl = document.getElementById(errId);
+            if (errEl) {
+              errEl.hidden = true;
+              errEl.textContent = '';
             }
+          }
         }
+        if (!assignError.hidden) {
+          assignError.hidden = true;
+        }
+      });
+    });
 
-        // --- RELOJ GLOBAL ---
-        setInterval(() => {
-            let needsRender = false;
+    assignForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      confirmAssign();
+    });
 
-            lockers.forEach(locker => {
-                if (locker.status === 'occupied' && !locker.isCoach && locker.endTime) {
-                    const diff = locker.endTime - Date.now();
-                    if (diff <= 0) {
-                        locker.status = 'expired';
-                        saveLockerToFirebase(locker);
-                        needsRender = true;
-                    } else {
-                        needsRender = true;
-                    }
-                }
-            });
+    freeForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      confirmFree();
+    });
 
-            if (needsRender) {
-                renderGrid();
-                updateClientViewIfActive();
-            }
-        }, 1000);
+    modalAssign.addEventListener('close', () => {
+      modalAssign.returnValue = '';
+      clearAssignValidation();
+    });
 
-        window.switchTab = switchTab;
-        window.login = login;
-        window.logout = logout;
-        window.handleLockerClick = handleLockerClick;
-        window.confirmAssign = confirmAssign;
-        window.confirmFree = confirmFree;
-        window.closeModal = closeModal;
-        window.checkClientLocker = checkClientLocker;
+    modalFree.addEventListener('close', () => {
+      modalFree.returnValue = '';
+    });
 
-        switchTab('client');
-    </script>
+    setupDialogLightDismissFallback();
+
+    // Exponer API principal en window por compatibilidad
+    window.switchTab = switchTab;
+    window.login = login;
+    window.logout = logout;
+    window.handleLockerClick = handleLockerClick;
+    window.confirmAssign = confirmAssign;
+    window.confirmFree = confirmFree;
+    window.closeModal = closeModal;
+    window.checkClientLocker = checkClientLocker;
+
+    // Estado inicial
+    switchTab('client');
+  </script>
 </body>
 </html>
-
-```
