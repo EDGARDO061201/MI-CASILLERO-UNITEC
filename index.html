@@ -509,7 +509,7 @@
               name="carrera"
               class="field-input"
               autocomplete="off"
-              enterkeyhint="done"
+              enterkeyhint="next"
               required
               placeholder="Ej. Diseño"
               aria-describedby="assign-carrera-err"
@@ -517,6 +517,49 @@
             >
             <span id="assign-carrera-err" class="field-error" hidden></span>
           </div>
+        </div>
+
+        <div class="field">
+          <label for="assign-correo" class="field-label">Correo electrónico <span class="req-mark" aria-hidden="true">*</span></label>
+          <input
+            type="email"
+            id="assign-correo"
+            name="correo"
+            class="field-input"
+            autocomplete="email"
+            inputmode="email"
+            autocorrect="off"
+            autocapitalize="none"
+            spellcheck="false"
+            enterkeyhint="next"
+            required
+            placeholder="Ej. alumno@my.unitec.edu.mx"
+            aria-describedby="assign-correo-err"
+            aria-invalid="false"
+          >
+          <span id="assign-correo-err" class="field-error" hidden></span>
+        </div>
+
+        <div class="field">
+          <label for="assign-telefono" class="field-label">Número telefónico <span class="req-mark" aria-hidden="true">*</span></label>
+          <div class="phone-input-group">
+            <span class="phone-prefix" aria-hidden="true">+52</span>
+            <input
+              type="tel"
+              id="assign-telefono"
+              name="telefono"
+              class="field-input mono-num"
+              autocomplete="tel-national"
+              inputmode="tel"
+              enterkeyhint="done"
+              required
+              placeholder="Ej. 55 1234 5678"
+              aria-describedby="assign-telefono-hint assign-telefono-err"
+              aria-invalid="false"
+            >
+          </div>
+          <span id="assign-telefono-hint" class="field-hint">Ingresa 10 dígitos; los mensajes de WhatsApp se enviarán con lada +52.</span>
+          <span id="assign-telefono-err" class="field-error" hidden></span>
         </div>
 
         <div class="dialog-actions">
@@ -527,12 +570,12 @@
     </div>
   </dialog>
 
-  <!-- DIÁLOGO NATIVO: LIBERAR CASILLERO -->
+  <!-- DIÁLOGO NATIVO: GESTIONAR / LIBERAR CASILLERO -->
   <dialog id="modal-free" class="app-dialog" closedby="any" aria-labelledby="free-title">
     <div class="dialog-inner">
       <div class="dialog-head">
-        <h2 id="free-title" class="dialog-title">Liberar casillero</h2>
-        <button type="button" class="dialog-close" data-close-dialog="modal-free" aria-label="Cerrar diálogo de liberación">
+        <h2 id="free-title" class="dialog-title">Gestionar casillero</h2>
+        <button type="button" class="dialog-close" data-close-dialog="modal-free" aria-label="Cerrar diálogo de casillero">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <line x1="18" y1="6" x2="6" y2="18"></line>
             <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -540,9 +583,39 @@
         </button>
       </div>
 
-      <p class="dialog-desc">Verifica los datos antes de confirmar. Se eliminará la asignación actual del casillero <strong id="free-id-text" class="mono-num"></strong> y quedará disponible de inmediato.</p>
+      <p class="dialog-desc">Envía un recordatorio de vencimiento o libera el casillero <strong id="free-id-text" class="mono-num"></strong> para dejarlo disponible de inmediato.</p>
 
       <dl id="free-summary" class="dialog-summary" aria-label="Resumen del casillero asignado"></dl>
+
+      <!-- Panel de recordatorio por WhatsApp (+52) y Correo -->
+      <section id="free-notify-panel" class="notify-panel" aria-labelledby="notify-panel-title">
+        <div class="notify-panel__head">
+          <h3 id="notify-panel-title" class="notify-panel__title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+            </svg>
+            <span id="notify-panel-heading-text">Recordar que su tiempo ya se acabó</span>
+          </h3>
+          <p id="notify-panel-desc" class="notify-panel__desc">Abre WhatsApp (+52) o tu correo con el mensaje de vencimiento listo para enviar.</p>
+        </div>
+        <div class="notify-actions">
+          <a id="btn-notify-whatsapp" class="btn btn-whatsapp" href="#" target="_blank" rel="noopener noreferrer">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+            </svg>
+            <span id="btn-notify-whatsapp-label">Enviar WhatsApp</span>
+          </a>
+          <a id="btn-notify-email" class="btn btn-email" href="#">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+              <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+            </svg>
+            <span id="btn-notify-email-label">Enviar correo</span>
+          </a>
+        </div>
+        <p id="notify-feedback" class="notify-feedback" role="status" aria-live="polite" hidden></p>
+      </section>
 
       <form id="free-form" novalidate aria-labelledby="free-title">
         <input type="hidden" id="free-id" name="lockerId">
@@ -630,7 +703,9 @@
           isCoach: i <= 5,
           nombre: null,
           cuenta: null,
-          carrera: null
+          carrera: null,
+          correo: null,
+          telefono: null
         });
       }
       return arr;
@@ -682,12 +757,23 @@
     const assignNombre = document.getElementById('assign-nombre');
     const assignCuenta = document.getElementById('assign-cuenta');
     const assignCarrera = document.getElementById('assign-carrera');
+    const assignCorreo = document.getElementById('assign-correo');
+    const assignTelefono = document.getElementById('assign-telefono');
 
     const modalFree = document.getElementById('modal-free');
+    const freeTitle = document.getElementById('free-title');
     const freeForm = document.getElementById('free-form');
     const freeIdInput = document.getElementById('free-id');
     const freeIdText = document.getElementById('free-id-text');
     const freeSummary = document.getElementById('free-summary');
+    const freeNotifyPanel = document.getElementById('free-notify-panel');
+    const notifyPanelHeadingText = document.getElementById('notify-panel-heading-text');
+    const notifyPanelDesc = document.getElementById('notify-panel-desc');
+    const btnNotifyWhatsapp = document.getElementById('btn-notify-whatsapp');
+    const btnNotifyWhatsappLabel = document.getElementById('btn-notify-whatsapp-label');
+    const btnNotifyEmail = document.getElementById('btn-notify-email');
+    const btnNotifyEmailLabel = document.getElementById('btn-notify-email-label');
+    const notifyFeedback = document.getElementById('notify-feedback');
 
     const toastEl = document.getElementById('toast');
 
@@ -759,7 +845,9 @@
         endTime,
         nombre: typeof saved.nombre === 'string' ? saved.nombre : null,
         cuenta: saved.cuenta != null ? String(saved.cuenta) : null,
-        carrera: typeof saved.carrera === 'string' ? saved.carrera : null
+        carrera: typeof saved.carrera === 'string' ? saved.carrera : null,
+        correo: typeof saved.correo === 'string' ? saved.correo : null,
+        telefono: saved.telefono != null ? String(saved.telefono) : null
       };
     }
 
@@ -1007,6 +1095,8 @@
         locker.nombre || '',
         locker.cuenta || '',
         locker.carrera || '',
+        locker.correo || '',
+        locker.telefono || '',
         coachText
       ].join(' ').toLowerCase();
 
@@ -1150,13 +1240,129 @@
       [
         [assignNombre, 'assign-nombre-err'],
         [assignCuenta, 'assign-cuenta-err'],
-        [assignCarrera, 'assign-carrera-err']
+        [assignCarrera, 'assign-carrera-err'],
+        [assignCorreo, 'assign-correo-err'],
+        [assignTelefono, 'assign-telefono-err']
       ].forEach(([input, errId]) => {
         input.setAttribute('aria-invalid', 'false');
         const errEl = document.getElementById(errId);
         errEl.hidden = true;
         errEl.textContent = '';
       });
+    }
+
+    function normalizeMexicoPhone(rawPhone) {
+      const digits = String(rawPhone ?? '').replace(/\D/g, '');
+      if (!digits) {
+        return { local: '', waDigits: '', display: '', valid: false };
+      }
+
+      // Evita duplicar la lada si ya pegaron +52 o +521 antes de los 10 dígitos
+      let local = digits;
+      if (digits.length === 13 && digits.startsWith('521')) {
+        local = digits.slice(3);
+      } else if (digits.length === 12 && digits.startsWith('52')) {
+        local = digits.slice(2);
+      }
+
+      const waDigits = `52${local}`;
+      const display = local.length === 10
+        ? `+52 ${local.slice(0, 2)} ${local.slice(2, 6)} ${local.slice(6)}`
+        : `+52 ${local}`;
+
+      return {
+        local,
+        waDigits,
+        display,
+        valid: local.length >= 10
+      };
+    }
+
+    function buildReminderUrls(locker) {
+      const num = padLockerId(locker.id);
+      const nombre = (locker.nombre || 'estudiante').trim();
+      const cuenta = (locker.cuenta || '—').trim();
+      const carrera = (locker.carrera || '—').trim();
+      const phone = normalizeMexicoPhone(locker.telefono);
+      const email = String(locker.correo ?? '').trim();
+      const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+
+      const waMessage = `Hola ${nombre}, te escribimos de Mi Casillero UNITEC para recordarte que tu tiempo de préstamo del casillero #${num} ya se acabó. Por favor acude al mostrador para desocuparlo y entregar la llave. ¡Gracias!`;
+      const emailSubject = `Recordatorio: Tu tiempo de casillero #${num} ya se acabó — Mi Casillero UNITEC`;
+      const emailBody = [
+        `Hola ${nombre},`,
+        '',
+        `Te recordamos desde Mi Casillero UNITEC que el tiempo de préstamo de tu casillero #${num} ya se acabó.`,
+        '',
+        'Datos de asignación:',
+        `- Casillero: #${num}`,
+        `- Titular: ${nombre}`,
+        `- Número de cuenta: ${cuenta}`,
+        `- Carrera: ${carrera}`,
+        '',
+        'Por favor acude al mostrador a la brevedad para desocuparlo y entregar la llave.',
+        '',
+        'Saludos,',
+        'Mi Casillero UNITEC'
+      ].join('\n');
+
+      return {
+        phone,
+        email,
+        emailValid,
+        waUrl: phone.valid
+          ? `https://wa.me/${phone.waDigits}?text=${encodeURIComponent(waMessage)}`
+          : '#',
+        mailtoUrl: emailValid
+          ? `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(emailBody)}`
+          : '#'
+      };
+    }
+
+    function updateNotifyControls(locker) {
+      const { phone, email, emailValid, waUrl, mailtoUrl } = buildReminderUrls(locker);
+      const isExpired = locker.status === 'expired';
+
+      notifyFeedback.hidden = true;
+      notifyFeedback.textContent = '';
+
+      freeNotifyPanel.classList.toggle('notify-panel--urgent', isExpired);
+      notifyPanelHeadingText.textContent = isExpired
+        ? 'Tiempo finalizado · Enviar recordatorio'
+        : 'Recordar que su tiempo ya se acabó';
+      notifyPanelDesc.textContent = isExpired
+        ? 'El préstamo venció. Envía el recordatorio por WhatsApp (+52) o correo al titular.'
+        : 'Abre WhatsApp (+52) o tu correo con el mensaje de tiempo finalizado listo para enviar.';
+
+      if (phone.valid) {
+        btnNotifyWhatsapp.href = waUrl;
+        btnNotifyWhatsapp.removeAttribute('aria-disabled');
+        btnNotifyWhatsapp.classList.remove('btn--disabled');
+        btnNotifyWhatsapp.removeAttribute('tabindex');
+        btnNotifyWhatsapp.dataset.contactTarget = phone.display;
+        btnNotifyWhatsappLabel.textContent = 'Enviar WhatsApp';
+      } else {
+        btnNotifyWhatsapp.href = '#';
+        btnNotifyWhatsapp.setAttribute('aria-disabled', 'true');
+        btnNotifyWhatsapp.classList.add('btn--disabled');
+        btnNotifyWhatsapp.dataset.contactTarget = '';
+        btnNotifyWhatsappLabel.textContent = 'Sin teléfono';
+      }
+
+      if (emailValid) {
+        btnNotifyEmail.href = mailtoUrl;
+        btnNotifyEmail.removeAttribute('aria-disabled');
+        btnNotifyEmail.classList.remove('btn--disabled');
+        btnNotifyEmail.removeAttribute('tabindex');
+        btnNotifyEmail.dataset.contactTarget = email;
+        btnNotifyEmailLabel.textContent = 'Enviar correo';
+      } else {
+        btnNotifyEmail.href = '#';
+        btnNotifyEmail.setAttribute('aria-disabled', 'true');
+        btnNotifyEmail.classList.add('btn--disabled');
+        btnNotifyEmail.dataset.contactTarget = '';
+        btnNotifyEmailLabel.textContent = 'Sin correo';
+      }
     }
 
     function handleLockerClick(id) {
@@ -1184,12 +1390,17 @@
       } else {
         freeIdInput.value = String(locker.id);
         freeIdText.textContent = `#${num}`;
+        freeTitle.textContent = locker.status === 'expired'
+          ? `Casillero ${num} · Expirado`
+          : `Gestionar casillero ${num}`;
+
         const statusLabel = locker.status === 'expired' ? 'Expirado' : 'Ocupado';
         const timeInfo = locker.isCoach
           ? '∞ Tiempo ilimitado (Coach)'
           : locker.status === 'expired'
             ? 'Tiempo concluido'
             : `${formatTime(locker.endTime)} restantes`;
+        const formattedPhone = normalizeMexicoPhone(locker.telefono).display || locker.telefono || '—';
 
         freeSummary.innerHTML = `
           <div class="dialog-summary-row">
@@ -1213,10 +1424,20 @@
             <dd>${escapeHtml(locker.carrera || '—')}</dd>
           </div>
           <div class="dialog-summary-row">
+            <dt>Correo</dt>
+            <dd>${escapeHtml(locker.correo || '—')}</dd>
+          </div>
+          <div class="dialog-summary-row">
+            <dt>Teléfono</dt>
+            <dd class="mono-num">${escapeHtml(formattedPhone)}</dd>
+          </div>
+          <div class="dialog-summary-row">
             <dt>Tiempo</dt>
             <dd class="mono-num">${escapeHtml(timeInfo)}</dd>
           </div>
         `;
+
+        updateNotifyControls(locker);
 
         modalFree.showModal();
         document.getElementById('btn-free-cancel').focus();
@@ -1231,36 +1452,58 @@
       const nombre = assignNombre.value.trim();
       const cuenta = assignCuenta.value.trim();
       const carrera = assignCarrera.value.trim();
+      const correo = assignCorreo.value.trim();
+      const telefonoRaw = assignTelefono.value.trim();
+      const normalizedPhone = normalizeMexicoPhone(telefonoRaw);
+      const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo);
 
       clearAssignValidation();
 
-      const missing = [];
+      const invalid = [];
       if (!nombre) {
-        missing.push(assignNombre);
+        invalid.push(assignNombre);
         assignNombre.setAttribute('aria-invalid', 'true');
         const el = document.getElementById('assign-nombre-err');
         el.textContent = 'Ingresa el nombre completo.';
         el.hidden = false;
       }
       if (!cuenta) {
-        missing.push(assignCuenta);
+        invalid.push(assignCuenta);
         assignCuenta.setAttribute('aria-invalid', 'true');
         const el = document.getElementById('assign-cuenta-err');
         el.textContent = 'Ingresa el número de cuenta.';
         el.hidden = false;
       }
       if (!carrera) {
-        missing.push(assignCarrera);
+        invalid.push(assignCarrera);
         assignCarrera.setAttribute('aria-invalid', 'true');
         const el = document.getElementById('assign-carrera-err');
         el.textContent = 'Ingresa la carrera.';
         el.hidden = false;
       }
+      if (!correo || !emailValid) {
+        invalid.push(assignCorreo);
+        assignCorreo.setAttribute('aria-invalid', 'true');
+        const el = document.getElementById('assign-correo-err');
+        el.textContent = !correo
+          ? 'Ingresa el correo electrónico.'
+          : 'Ingresa un correo electrónico válido (ej. alumno@my.unitec.edu.mx).';
+        el.hidden = false;
+      }
+      if (!telefonoRaw || !normalizedPhone.valid) {
+        invalid.push(assignTelefono);
+        assignTelefono.setAttribute('aria-invalid', 'true');
+        const el = document.getElementById('assign-telefono-err');
+        el.textContent = !telefonoRaw
+          ? 'Ingresa el número telefónico.'
+          : 'Ingresa un número telefónico válido de al menos 10 dígitos.';
+        el.hidden = false;
+      }
 
-      if (missing.length > 0) {
-        assignErrorText.textContent = 'Completa los datos obligatorios marcados para asignar el casillero.';
+      if (invalid.length > 0) {
+        assignErrorText.textContent = 'Revisa los datos marcados antes de asignar el casillero.';
         assignError.hidden = false;
-        missing[0].focus();
+        invalid[0].focus();
         return;
       }
 
@@ -1268,6 +1511,8 @@
       locker.nombre = nombre;
       locker.cuenta = cuenta;
       locker.carrera = carrera;
+      locker.correo = correo;
+      locker.telefono = normalizedPhone.display;
       locker.endTime = locker.isCoach ? 'infinity' : Date.now() + LOAN_DURATION_MS;
 
       saveLockerToFirebase(locker);
@@ -1293,6 +1538,8 @@
       locker.nombre = null;
       locker.cuenta = null;
       locker.carrera = null;
+      locker.correo = null;
+      locker.telefono = null;
 
       saveLockerToFirebase(locker);
       modalFree.close();
@@ -1366,8 +1613,32 @@
         locker.nombre || '',
         locker.cuenta || '',
         locker.carrera || '',
+        locker.correo || '',
+        locker.telefono || '',
         locker.endTime || ''
       ].join('|');
+    }
+
+    function buildOptionalContactRows(locker) {
+      let rows = '';
+      if (locker.correo) {
+        rows += `
+          <div class="pass-meta-row">
+            <dt>Correo electrónico</dt>
+            <dd>${escapeHtml(locker.correo)}</dd>
+          </div>
+        `;
+      }
+      if (locker.telefono) {
+        const formattedPhone = normalizeMexicoPhone(locker.telefono).display || locker.telefono;
+        rows += `
+          <div class="pass-meta-row">
+            <dt>Teléfono</dt>
+            <dd class="mono-num">${escapeHtml(formattedPhone)}</dd>
+          </div>
+        `;
+      }
+      return rows;
     }
 
     function updateClientViewIfActive(forceRender = false) {
@@ -1421,6 +1692,7 @@
         const safeNombre = escapeHtml(locker.nombre || '—');
         const safeCuenta = escapeHtml(locker.cuenta || '—');
         const safeCarrera = escapeHtml(locker.carrera || '—');
+        const contactRows = buildOptionalContactRows(locker);
 
         const now = Date.now();
         const pct = getRemainingPercent(locker.endTime, now);
@@ -1487,6 +1759,7 @@
                   <dt>Carrera</dt>
                   <dd>${safeCarrera}</dd>
                 </div>
+                ${contactRows}
               </dl>
               ${timerSection}
             </div>
@@ -1499,6 +1772,7 @@
         const safeNombre = escapeHtml(locker.nombre || '—');
         const safeCuenta = escapeHtml(locker.cuenta || '—');
         const safeCarrera = escapeHtml(locker.carrera || '—');
+        const contactRows = buildOptionalContactRows(locker);
 
         clientResult.innerHTML = `
           <article class="status-pass status-pass--expired" aria-label="Alerta de casillero ${num} expirado">
@@ -1526,6 +1800,7 @@
                   <dt>Carrera</dt>
                   <dd>${safeCarrera}</dd>
                 </div>
+                ${contactRows}
               </dl>
               <div class="pass-expired-notice" role="alert">
                 ${ICONS.alert}
@@ -1706,7 +1981,7 @@
       btn.addEventListener('click', () => closeModal(btn.dataset.closeDialog));
     });
 
-    [assignNombre, assignCuenta, assignCarrera].forEach(input => {
+    [assignNombre, assignCuenta, assignCarrera, assignCorreo, assignTelefono].forEach(input => {
       input.addEventListener('input', () => {
         if (input.getAttribute('aria-invalid') === 'true') {
           input.setAttribute('aria-invalid', 'false');
@@ -1733,6 +2008,31 @@
     freeForm.addEventListener('submit', (e) => {
       e.preventDefault();
       confirmFree();
+    });
+
+    function setNotifyFeedback(message) {
+      notifyFeedback.textContent = message;
+      notifyFeedback.hidden = false;
+    }
+
+    btnNotifyWhatsapp.addEventListener('click', (e) => {
+      if (btnNotifyWhatsapp.getAttribute('aria-disabled') === 'true') {
+        e.preventDefault();
+        setNotifyFeedback('Este casillero no tiene un número telefónico válido registrado.');
+        return;
+      }
+      const target = btnNotifyWhatsapp.dataset.contactTarget || '+52';
+      setNotifyFeedback(`Abriendo WhatsApp para ${target}…`);
+    });
+
+    btnNotifyEmail.addEventListener('click', (e) => {
+      if (btnNotifyEmail.getAttribute('aria-disabled') === 'true') {
+        e.preventDefault();
+        setNotifyFeedback('Este casillero no tiene un correo electrónico registrado.');
+        return;
+      }
+      const target = btnNotifyEmail.dataset.contactTarget || 'el titular';
+      setNotifyFeedback(`Abriendo cliente de correo para ${target}…`);
     });
 
     modalAssign.addEventListener('close', () => {

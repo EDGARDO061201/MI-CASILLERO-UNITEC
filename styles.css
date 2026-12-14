@@ -24,6 +24,12 @@
   --status-live-border: #9ED5B4;
   --status-live-dot: #17823F;
 
+  /* Reminder Action Channels (WCAG AA >= 4.5:1 with white text) */
+  --action-wa-bg: #12703A;
+  --action-wa-hover: #0D572C;
+  --surface-disabled: #E9EFF6;
+  --ink-disabled: #5B6E84;
+
   /* Neutrals — cool daylight-first surfaces */
   --bg-canvas: #F3F6FA;
   --bg-surface: #FFFFFF;
@@ -1799,8 +1805,9 @@ svg {
    ========================================================================== */
 
 dialog.app-dialog {
-  width: min(100% - 2rem, 460px);
+  width: min(100% - 2rem, 480px);
   max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
   margin: auto;
   padding: 0;
   border: 1px solid var(--border-subtle);
@@ -1916,6 +1923,184 @@ dialog::backdrop {
   font-weight: 600;
   text-align: right;
   word-break: break-word;
+}
+
+/* Phone Input with +52 Mexico Prefix */
+.phone-input-group {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--border-control);
+  background-color: var(--bg-surface);
+  overflow: hidden;
+  transition:
+    border-color var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out);
+}
+
+.phone-input-group:hover {
+  border-color: var(--brand-blue);
+}
+
+.phone-input-group:focus-within {
+  border-color: var(--brand-blue);
+  box-shadow: 0 0 0 3px var(--focus-ring-blue);
+}
+
+.phone-input-group:has(.field-input[aria-invalid="true"]) {
+  border-color: var(--brand-orange-action);
+  background-color: var(--surface-input-invalid);
+}
+
+.phone-input-group:has(.field-input[aria-invalid="true"]):focus-within {
+  box-shadow: 0 0 0 3px var(--focus-ring-orange);
+}
+
+.phone-prefix {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding-inline: 0.875rem;
+  background-color: var(--bg-subtle);
+  border-inline-end: 1px solid var(--border-subtle);
+  color: var(--ink-primary);
+  font-family: var(--font-mono);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+  flex-shrink: 0;
+}
+
+.phone-input-group .field-input {
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  background-color: transparent;
+}
+
+.phone-input-group .field-input:focus,
+.phone-input-group .field-input:focus-visible {
+  box-shadow: none;
+  outline: none;
+}
+
+.field-hint {
+  font-size: 0.8125rem;
+  color: var(--ink-muted);
+  line-height: 1.35;
+}
+
+/* Reminder Notification Panel inside Locker Management Dialog */
+.notify-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.9375rem 1rem;
+  border-radius: var(--radius-md);
+  background-color: var(--bg-hover);
+  border: 1px solid var(--border-subtle);
+}
+
+.notify-panel--urgent {
+  background-color: var(--brand-orange-soft);
+  border-color: var(--brand-orange-border);
+}
+
+.notify-panel__head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1875rem;
+}
+
+.notify-panel__title {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4375rem;
+}
+
+.notify-panel--urgent .notify-panel__title {
+  color: var(--brand-orange-ink);
+}
+
+.notify-panel__desc {
+  font-size: 0.8125rem;
+  color: var(--ink-secondary);
+  line-height: 1.4;
+}
+
+.notify-panel--urgent .notify-panel__desc {
+  color: var(--brand-orange-ink);
+}
+
+.notify-actions {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.625rem;
+}
+
+@media (min-width: 480px) {
+  .notify-actions {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.btn-whatsapp {
+  background-color: var(--action-wa-bg);
+  color: var(--ink-inverse);
+  box-shadow: var(--shadow-xs);
+  min-height: 2.875rem;
+  padding: 0.625rem 0.9375rem;
+  font-size: 0.875rem;
+}
+
+.btn-whatsapp:hover {
+  background-color: var(--action-wa-hover);
+}
+
+.btn-email {
+  background-color: var(--brand-blue);
+  color: var(--ink-inverse);
+  box-shadow: var(--shadow-xs);
+  min-height: 2.875rem;
+  padding: 0.625rem 0.9375rem;
+  font-size: 0.875rem;
+}
+
+.btn-email:hover {
+  background-color: var(--brand-blue-hover);
+}
+
+.btn--disabled,
+.btn[aria-disabled="true"] {
+  background-color: var(--surface-disabled);
+  border-color: var(--border-subtle);
+  color: var(--ink-disabled);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.btn--disabled:hover,
+.btn[aria-disabled="true"]:hover {
+  background-color: var(--surface-disabled);
+  transform: none;
+}
+
+.notify-feedback {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--brand-blue-ink);
+  line-height: 1.35;
+}
+
+.notify-panel--urgent .notify-feedback {
+  color: var(--brand-orange-ink);
 }
 
 .dialog-actions {
