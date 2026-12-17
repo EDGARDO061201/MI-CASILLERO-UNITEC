@@ -1087,6 +1087,42 @@ svg {
   color: var(--brand-blue-ink);
 }
 
+.progress-native {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  height: 0.625rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-subtle);
+  overflow: hidden;
+  display: block;
+}
+
+.progress-native::-webkit-progress-bar {
+  background-color: var(--bg-subtle);
+  border-radius: var(--radius-pill);
+}
+
+.progress-native::-webkit-progress-value {
+  background-color: var(--brand-blue);
+  border-radius: var(--radius-pill);
+  transition: background-color var(--dur-base) var(--ease-out);
+}
+
+.progress-native::-moz-progress-bar {
+  background-color: var(--brand-blue);
+  border-radius: var(--radius-pill);
+}
+
+.progress-native--low::-webkit-progress-value {
+  background-color: var(--brand-orange-action);
+}
+
+.progress-native--low::-moz-progress-bar {
+  background-color: var(--brand-orange-action);
+}
+
 .progress-track {
   width: 100%;
   height: 0.625rem;

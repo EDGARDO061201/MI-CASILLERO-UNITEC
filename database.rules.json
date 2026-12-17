@@ -1,0 +1,47 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "casilleros": {
+      "$id": {
+        ".read": "auth != null && auth.token.admin === true",
+        ".write": "auth != null && auth.token.admin === true",
+        ".validate": "newData.hasChildren(['id', 'status', 'isCoach']) && newData.child('id').isNumber() && newData.child('id').val() >= 1 && newData.child('id').val() <= 40 && (newData.child('status').val() === 'available' || newData.child('status').val() === 'occupied' || newData.child('status').val() === 'expired') && newData.child('isCoach').isBoolean()",
+        "endTime": {
+          ".validate": "newData.val() === null || newData.val() === 'infinity' || newData.isNumber()"
+        },
+        "nombre": {
+          ".validate": "newData.val() === null || (newData.isString() && newData.val().length <= 100)"
+        },
+        "cuenta": {
+          ".validate": "newData.val() === null || (newData.isString() && newData.val().length <= 20)"
+        },
+        "carrera": {
+          ".validate": "newData.val() === null || (newData.isString() && newData.val().length <= 80)"
+        },
+        "correo": {
+          ".validate": "newData.val() === null || (newData.isString() && newData.val().length <= 120)"
+        },
+        "telefono": {
+          ".validate": "newData.val() === null || (newData.isString() && newData.val().length <= 20)"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "casilleros_public": {
+      "$id": {
+        ".read": true,
+        ".write": "auth != null && auth.token.admin === true",
+        ".validate": "newData.hasChildren(['id', 'status', 'isCoach']) && !newData.hasChild('correo') && !newData.hasChild('telefono') && !newData.hasChild('cuenta') && !newData.hasChild('nombre') && !newData.hasChild('carrera')",
+        "endTime": {
+          ".validate": "newData.val() === null || newData.val() === 'infinity' || newData.isNumber()"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    }
+  }
+}
