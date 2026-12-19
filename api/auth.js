@@ -149,9 +149,16 @@ export default async function handler(req, res) {
     );
   }
 
-  const storedHash = Object.prototype.hasOwnProperty.call(adminUsers, username)
-    ? adminUsers[username]
-    : null;
+  const normalizedInput = username.toLowerCase().replace(/\s+/g, ' ');
+  let matchedUser = null;
+  let storedHash = null;
+  for (const [key, value] of Object.entries(adminUsers)) {
+    if (key.trim().toLowerCase().replace(/\s+/g, ' ') === normalizedInput) {
+      matchedUser = key;
+      storedHash = value;
+      break;
+    }
+  }
 
   // Constant-time check even when user does not exist
   const isValid = storedHash
@@ -164,14 +171,15 @@ export default async function handler(req, res) {
     return sendJson(res, 401, { error: 'Usuario o contraseña incorrectos. Verifica tus credenciales.' });
   }
 
+  const canonicalUser = matchedUser || username;
   clearUserFailures(username);
-  const token = createSessionToken(username, secret);
-  auditLog('admin_login_success', { actor: username, ip });
+  const token = createSessionToken(canonicalUser, secret);
+  auditLog('admin_login_success', { actor: canonicalUser, ip });
 
   return sendJson(
     res,
     200,
-    { authenticated: true, username },
+    { authenticated: true, username: canonicalUser },
     { 'Set-Cookie': buildSessionCookie(req, token, false) }
   );
 }
