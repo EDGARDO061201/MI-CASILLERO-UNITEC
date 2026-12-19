@@ -149,11 +149,13 @@ export default async function handler(req, res) {
     );
   }
 
-  const normalizedInput = username.toLowerCase().replace(/\s+/g, ' ');
+  const normalizeUser = (u) =>
+    String(u).trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ');
+  const normalizedInput = normalizeUser(username);
   let matchedUser = null;
   let storedHash = null;
   for (const [key, value] of Object.entries(adminUsers)) {
-    if (key.trim().toLowerCase().replace(/\s+/g, ' ') === normalizedInput) {
+    if (normalizeUser(key) === normalizedInput) {
       matchedUser = key;
       storedHash = value;
       break;
